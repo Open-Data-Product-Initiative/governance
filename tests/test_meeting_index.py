@@ -40,6 +40,10 @@ class MeetingIndexTests(unittest.TestCase):
             self.assertLess(page.index('NEXT MEETING'), page.index('No meeting records'))
             page = meeting_index(directory, datetime(2027, 1, 15, 13, tzinfo=timezone.utc))
             self.assertIn('Next meeting to be announced', page)
+            event.pop('joinUrl')
+            path.write_text(json.dumps({'nextMeeting': event}))
+            page = meeting_index(directory, datetime(2027, 1, 15, 10, tzinfo=timezone.utc))
+            self.assertIn('Contact the TSC for participation details', page)
             event['joinUrl'] = 'javascript:alert(1)'
             path.write_text(json.dumps({'nextMeeting': event}))
             with self.assertRaises(ValueError):
