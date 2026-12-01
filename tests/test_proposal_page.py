@@ -31,6 +31,12 @@ class ProposalPageTests(unittest.TestCase):
         self.assertTrue(set(parser.targets).issubset(parser.ids))
         self.assertEqual(page.count('>Open Data Products Governance and Enhancement Proposal Process</h1>'), 1)
 
+    def test_collaborators_are_shown_on_proposal(self):
+        subprocess.run([sys.executable, 'scripts/generate_site.py'], cwd=ROOT, check=True, capture_output=True)
+        page = (ROOT / '_site/proposals/ODEP-0002/index.html').read_text()
+        self.assertIn('Collaborators</dt><dd>Petri Linna</dd>', page)
+        self.assertIn('Proposal lead</dt><dd>Jarkko Moilanen</dd>', page)
+
     def test_decision_uses_same_layout_and_links_related_proposal(self):
         subprocess.run([sys.executable, 'scripts/generate_site.py'], cwd=ROOT, check=True, capture_output=True)
         page = (ROOT / '_site/decisions/DEC-0001/index.html').read_text()

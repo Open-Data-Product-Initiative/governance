@@ -98,6 +98,8 @@ def record_page(path, rendered, kind):
             metadata.append(('Review deadline', data['reviewDeadline']))
         if data.get('authors'):
             metadata.append(('Authors', ', '.join(author['name'] for author in data['authors'])))
+        if data.get('collaborators'):
+            metadata.append(('Collaborators', ', '.join(person['name'] for person in data['collaborators'])))
         related = ''
     else:
         group, label = 'decisions', 'Decisions'

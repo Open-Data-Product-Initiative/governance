@@ -271,6 +271,30 @@
         "minLength": 1,
         "pattern": ".*\\S.*"
       }
+    },
+    "collaborators": {
+      "description": "People collaborating on a proposal; this does not grant decision-making authority.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "github": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          }
+        },
+        "additionalProperties": false
+      },
+      "uniqueItems": true
     }
   },
   "allOf": [
