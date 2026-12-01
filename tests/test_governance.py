@@ -11,13 +11,14 @@ class GovernanceTests(unittest.TestCase):
     def test_unquoted_dates_are_normalized(self):
         self.assertEqual(parse('---\ncreated: 2026-12-01\n---\nbody')[0]['created'],'2026-12-01')
     def test_acceptance_needs_decision(self):
-        data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text()); data['status']='accepted'
+        data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text()); data['status']='accepted'; data['decision']={'id':None,'date':None,'reference':None}
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
         self.assertTrue(list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data)))
     def test_submitted_proposal_requires_named_lead(self):
         data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text())
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
         validator=Draft202012Validator(schema,format_checker=FormatChecker())
+        data['status']='draft'
         self.assertFalse(list(validator.iter_errors(data)))
         data['status']='proposed'
         data['lead']=None

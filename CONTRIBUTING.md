@@ -2,7 +2,7 @@
 
 The [Technical Charter](CHARTER.md) and [LF Projects policies](https://lfprojects.org/policies/) apply. The charter requires Apache-2.0 and Developer Certificate of Origin sign-off for new code contributions through a TSC-approved process, and CC BY 4.0 for documentation, subject to its exceptions. Use `git commit -s` for code. Check rights and applicable licenses before contributing; existing files retain their terms.
 
-Open an issue or pull request to discuss changes. For substantial enhancements use the [draft proposal template](proposals/TEMPLATE.md); its proposed process is not yet adopted. Minor editorial fixes can be proposed directly for maintainer review under existing practices. Merging a document is not approval of its policy.
+Open an issue or pull request to discuss changes. For substantial enhancements use the [proposal template](proposals/TEMPLATE.md) under the process accepted in [DEC-0001](decisions/DEC-0001.md). Minor editorial fixes can be proposed directly for maintainer review under existing practices. Merging a document is not approval of its policy.
 
 ## For agents
 

@@ -70,7 +70,7 @@ def validate(base=None):
                 record,_=decisions[did]
                 if ident not in record.get('relatedProposals',[]): fail(p,'decision does not reference proposal')
                 if dec.get('date') != record.get('date'): fail(p,'decision date mismatch')
-                if dec.get('reference') != record.get('meeting'): fail(p,'decision reference must match the decision meeting evidence')
+                if dec.get('reference') != '../decisions/'+did+'.md': fail(p,'decision reference must link to the decision record')
                 if d.get('status') in ('accepted','implementation','released') and record.get('outcome')!='accepted': fail(p,'decision outcome is not accepted')
         if base:
             relative=p.relative_to(ROOT).as_posix()
@@ -78,7 +78,10 @@ def validate(base=None):
             if old.returncode==0:
                 try:
                     previous,_=parse(old.stdout); before=previous.get('status'); after=d.get('status')
-                    if before!=after and after not in TRANSITIONS.get(before,set()): fail(p,f'illegal transition {before} → {after}')
+                    if before!=after and after not in TRANSITIONS.get(before,set()):
+                        # Bootstrap the initial process only when its own recorded TSC decision accepts it.
+                        bootstrap = ident == 'ODEP-0001' and before == 'draft' and after == 'accepted' and did == 'DEC-0001' and did in decisions and decisions[did][0].get('outcome') == 'accepted'
+                        if not bootstrap: fail(p,f'illegal transition {before} → {after}')
                 except (ValueError,yaml.YAMLError) as e: fail(p,'cannot parse base: '+str(e))
             elif d.get('status') != 'draft': fail(p,'new proposals must begin as draft')
     if base:
