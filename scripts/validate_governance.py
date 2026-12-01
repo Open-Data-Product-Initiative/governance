@@ -7,7 +7,8 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
-PROPOSAL_SECTIONS = ['Summary','Problem Statement','Motivation and Business Value','Proposed Changes','Technical Design','Examples','Backward Compatibility','Interoperability','Security and Privacy','Impact on Implementations','Alternatives Considered','Acceptance Criteria','Implementation Plan','References','Decision History']
+PROPOSAL_SECTIONS = ['Summary','Problem Statement','Proposed Changes','Decision History']
+PROPOSAL_IMPACT_SECTIONS = ['Impact and open questions', 'Impact on Implementations']
 DECISION_SECTIONS = ['Rationale','Voting results','Recorded objections','Implementation responsibilities','References']
 TRANSITIONS = {'draft':{'proposed','withdrawn'},'proposed':{'community-review','deferred','withdrawn'},'community-review':{'accepted','rejected','deferred','withdrawn'},'deferred':{'proposed','community-review','withdrawn'},'accepted':{'implementation','superseded'},'implementation':{'released','superseded'},'released':{'superseded'},'rejected':set(),'withdrawn':set(),'superseded':set()}
 errors=[]
@@ -52,9 +53,13 @@ def load(kind):
             if ident in result: fail(p,'duplicate identifier '+ident)
             if p.stem != ident or not re.fullmatch(prefix+r'-[0-9]{4,}',ident): fail(p,'filename and identifier must match')
             result[ident]=(d,p)
-            for s in PROPOSAL_SECTIONS if kind=='proposal' else DECISION_SECTIONS:
-                m=re.search(r'^## '+re.escape(s)+r'\s*\n(.*?)(?=^## |\Z)',body,re.M|re.S)
-                if not m or not m.group(1).strip(): fail(p,'missing or empty section '+s)
+            def has_content(section):
+                m=re.search(r'^## '+re.escape(section)+r'\s*\n(.*?)(?=^## |\Z)',body,re.M|re.S)
+                return bool(m and re.sub(r'<!--.*?-->', '', m.group(1), flags=re.S).strip())
+            for section in PROPOSAL_SECTIONS if kind=='proposal' else DECISION_SECTIONS:
+                if not has_content(section): fail(p,'missing or empty section '+section)
+            if kind == 'proposal' and not any(has_content(section) for section in PROPOSAL_IMPACT_SECTIONS):
+                fail(p,'missing or empty impact section')
         except (ValueError,yaml.YAMLError) as e: fail(p,str(e))
     return result
 

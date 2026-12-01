@@ -1,89 +1,34 @@
 ---
-id: ODEP-0000
-title: Replace with title
-type: governance
+id: ODEP-0000  # Replace with the next available ID.
+title: Short proposal title
+type: specification  # specification, governance, interoperability, process, tooling, informational
 status: draft
-created: '2026-12-01'
-updated: '2026-12-01'
-lead: null  # Assign a named lead before submission.
-authors: []
-collaborators: []  # Optional: list people by name, with GitHub handle if known.
-specifications: []
-targetRelease: null  # Legacy single-specification target.
-targetReleases: {}  # For example: {ODPS: "4.3", ODPC: "1.2"}
-reviewDeadline: null
-discussion: null
-decision:
-  id: null
-  date: null
-  reference: null
-supersedes: []
-supersededBy: null
-relatedProposals: []
-implementation:
-  owner: null  # May be a different person from the proposal lead.
-  references: []
-  releasedIn: []
+created: 'YYYY-MM-DD'
+updated: 'YYYY-MM-DD'
+lead: null  # Name the lead before submission: {name: Full Name}
+collaborators: []  # Optional: [{name: Full Name}]
+specifications: []  # For example: [ODPS]
+targetReleases: {}  # Optional: {ODPS: "4.3"}
 ---
 
-# Replace with title
+# Short proposal title
 
 ## Summary
 
-Describe this section, or explain why it is not applicable.
+<!-- What are you proposing? -->
 
 ## Problem Statement
 
-Describe this section, or explain why it is not applicable.
-
-## Motivation and Business Value
-
-Describe this section, or explain why it is not applicable.
+<!-- What problem does it solve, and who benefits? -->
 
 ## Proposed Changes
 
-Describe this section, or explain why it is not applicable.
+<!-- What should change? Link to designs or examples if available. -->
 
-## Technical Design
+## Impact and open questions
 
-Describe this section, or explain why it is not applicable.
-
-## Examples
-
-Describe this section, or explain why it is not applicable.
-
-## Backward Compatibility
-
-Describe this section, or explain why it is not applicable.
-
-## Interoperability
-
-Describe this section, or explain why it is not applicable.
-
-## Security and Privacy
-
-Describe this section, or explain why it is not applicable.
-
-## Impact on Implementations
-
-Describe this section, or explain why it is not applicable.
-
-## Alternatives Considered
-
-Describe this section, or explain why it is not applicable.
-
-## Acceptance Criteria
-
-Describe this section, or explain why it is not applicable.
-
-## Implementation Plan
-
-Describe implementation and its responsibilities separately from the proposal lead. Name the implementation owner in the metadata when known, or explain why the section is not applicable.
-
-## References
-
-Describe this section, or explain why it is not applicable.
+<!-- What are the main impacts, risks, trade-offs or unanswered questions? Consider compatibility, interoperability, security and privacy where relevant. -->
 
 ## Decision History
 
-Describe this section, or explain why it is not applicable.
+Draft. No decision has been recorded.

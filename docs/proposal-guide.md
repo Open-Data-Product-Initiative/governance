@@ -12,7 +12,7 @@ Have an idea for a significant change? Start a conversation, describe the change
 
 2. **Prepare a draft**
 
-    Copy the template into `proposals/`. Choose the next unused ODEP identifier, fill in the metadata and explain any sections that do not apply. Resolve identifier collisions in your pull request.
+    Copy the template into `proposals/`. Choose the next unused ODEP identifier, fill in the short metadata and describe the idea, its impact and any open questions. Resolve identifier collisions in your pull request.
 
     [Open the proposal template](../proposals/TEMPLATE.md)
 

@@ -1,11 +1,48 @@
-import sys, unittest
+import sys, unittest, tempfile, shutil
 from pathlib import Path
+from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import validate_governance
 from validate_governance import parse, TRANSITIONS
 from jsonschema import Draft202012Validator, FormatChecker
 import json
 ROOT=Path(__file__).resolve().parents[1]
 class GovernanceTests(unittest.TestCase):
+    def test_short_proposal_and_decision_safeguards(self):
+        data = {'id':'ODEP-0003', 'title':'Example', 'type':'specification',
+                'status':'draft', 'created':'2026-12-01', 'updated':'2026-12-01',
+                'lead':None, 'specifications':['ODPS']}
+        schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
+        validator=Draft202012Validator(schema,format_checker=FormatChecker())
+        self.assertFalse(list(validator.iter_errors(data)))
+        data['status']='proposed'
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['lead']={'name':'Proposal Lead'}
+        self.assertFalse(list(validator.iter_errors(data)))
+        data['status']='accepted'
+        self.assertTrue(list(validator.iter_errors(data)))
+
+    def test_short_sections_must_contain_actual_content(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            (root/'schemas').mkdir(); (root/'proposals').mkdir()
+            shutil.copy(ROOT/'schemas/proposal.schema.json', root/'schemas/proposal.schema.json')
+            text=(ROOT/'proposals/TEMPLATE.md').read_text().replace('ODEP-0000', 'ODEP-0003').replace('YYYY-MM-DD', '2026-12-01')
+            path=root/'proposals/ODEP-0003.md'
+            path.write_text(text)
+            with patch.object(validate_governance, 'ROOT', root):
+                validate_governance.errors.clear()
+                validate_governance.load('proposal')
+                self.assertTrue(any('missing or empty section Summary' in e for e in validate_governance.errors))
+                self.assertTrue(any('missing or empty impact section' in e for e in validate_governance.errors))
+                text=text.replace('<!-- What are you proposing? -->', 'A small change.')
+                text=text.replace('<!-- What problem does it solve, and who benefits? -->', 'A problem for users.')
+                text=text.replace('<!-- What should change? Link to designs or examples if available. -->', 'Change the specification.')
+                text=text.replace('<!-- What are the main impacts, risks, trade-offs or unanswered questions? Consider compatibility, interoperability, security and privacy where relevant. -->', 'Compatibility needs review.')
+                path.write_text(text)
+                validate_governance.errors.clear()
+                validate_governance.load('proposal')
+                self.assertEqual(validate_governance.errors, [])
     def test_yaml_duplicate_keys_are_rejected(self):
         with self.assertRaises(ValueError): parse('---\nid: a\nid: b\n---\nbody')
     def test_unquoted_dates_are_normalized(self):
