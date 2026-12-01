@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "date",
+    "relatedProposals",
+    "authority",
+    "meeting",
+    "outcome"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^DEC-[0-9]{4,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "relatedProposals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ODEP-[0-9]{4,}$"
+      },
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "meeting": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "enum": [
+        "accepted",
+        "rejected",
+        "deferred",
+        "other"
+      ]
+    }
+  }
+}

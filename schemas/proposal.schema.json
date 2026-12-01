@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "type",
+    "status",
+    "created",
+    "updated",
+    "authors",
+    "specifications",
+    "targetRelease",
+    "reviewDeadline",
+    "discussion",
+    "decision",
+    "supersedes",
+    "supersededBy",
+    "relatedProposals",
+    "implementation"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ODEP-[0-9]{4,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "specification",
+        "governance",
+        "interoperability",
+        "process",
+        "tooling",
+        "informational"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "community-review",
+        "accepted",
+        "rejected",
+        "deferred",
+        "withdrawn",
+        "implementation",
+        "released",
+        "superseded"
+      ]
+    },
+    "created": {
+      "type": "string",
+      "format": "date"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "github": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "specifications": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "targetRelease": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewDeadline": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "discussion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "required": [
+        "id",
+        "date",
+        "reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^DEC-[0-9]{4,}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ODEP-[0-9]{4,}$"
+      },
+      "uniqueItems": true
+    },
+    "supersededBy": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^ODEP-[0-9]{4,}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "relatedProposals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ODEP-[0-9]{4,}$"
+      },
+      "uniqueItems": true
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "references",
+        "releasedIn"
+      ],
+      "properties": {
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "releasedIn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "implementation",
+              "released"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^DEC-[0-9]{4,}$"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "superseded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "supersededBy": {
+            "type": "string",
+            "pattern": "^ODEP-[0-9]{4,}$"
+          }
+        }
+      }
+    }
+  ]
+}
