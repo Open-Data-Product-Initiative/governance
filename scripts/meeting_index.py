@@ -50,17 +50,21 @@ def meeting_index(root, now=None):
         year = path.parent.name
         if not re.fullmatch(r'\d{4}', year):
             continue
-        heading = re.search(r'^#\s+(.+?)\s*$', path.read_text(), re.MULTILINE)
+        text = path.read_text()
+        heading = re.search(r'^#\s+(.+?)\s*$', text, re.MULTILINE)
+        planned = '<!-- meeting-status: planned -->' in text
         title = heading.group(1) if heading else path.stem
         url = BASE + quote(path.relative_to(root).as_posix(), safe='/')
-        meetings.setdefault(year, []).append((path.stem, title, url))
+        meetings.setdefault(year, []).append((path.stem, title, url, planned))
     sections = []
     for year in sorted(meetings, reverse=True):
         rows = []
-        for _, title, url in sorted(meetings[year], reverse=True):
+        for _, title, url, planned in sorted(meetings[year], reverse=True):
+            label = 'PLANNED MEETING' if planned else 'MEETING RECORD'
+            action = 'View agenda and notes' if planned else 'Read minutes'
             rows.append(f'<li><a class="meeting-index-row" href="{escape(url, quote=True)}">'
-                        f'<span class="meeting-index-label">MEETING RECORD</span><span class="meeting-index-title">{escape(title)}</span>'
-                        f'<span class="meeting-index-action">Read minutes</span></a></li>')
+                        f'<span class="meeting-index-label">{label}</span><span class="meeting-index-title">{escape(title)}</span>'
+                        f'<span class="meeting-index-action">{action}</span></a></li>')
         sections.append(f'<section class="index-section meeting-index-year" id="year-{year}">'
                         f'<div class="index-section-heading"><h2>{year}</h2><p>Meeting records</p></div>'
                         f'<ul class="meeting-index-list">{"".join(rows)}</ul></section>')

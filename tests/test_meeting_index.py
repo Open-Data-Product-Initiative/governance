@@ -15,7 +15,11 @@ class MeetingIndexTests(unittest.TestCase):
                 folder = root / 'tsc' / 'meetings' / year
                 folder.mkdir(parents=True, exist_ok=True)
                 (folder / name).write_text('# ' + title + '\n')
+            (root / 'tsc/meetings/2026/tsc-2026-12-01.md').write_text('# New <meeting>\n<!-- meeting-status: planned -->\n')
             page = meeting_index(root)
+            self.assertIn('PLANNED MEETING', page)
+            self.assertIn('View agenda and notes', page)
+            self.assertIn('Read minutes', page)
             self.assertLess(page.index('id="year-2026"'), page.index('id="year-2024"'))
             self.assertLess(page.index('New &lt;meeting&gt;'), page.index('Early'))
             self.assertIn('/tsc/meetings/2026/tsc-2026-12-01.md', page)
