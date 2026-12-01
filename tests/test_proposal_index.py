@@ -26,5 +26,10 @@ class ProposalIndexTests(unittest.TestCase):
     def test_titles_are_escaped(self):
         p = proposal(1); p['title'] = '<script>bad</script>'
         self.assertNotIn('<script>bad</script>', proposal_index([p], []))
+    def test_uncommitted_proposal_without_dates_renders_last(self):
+        pending = proposal(2); pending['updated'] = None
+        proposals = [pending, proposal(1)]
+        self.assertEqual(groups(proposals, [])['recently-edited'][0][0]['id'], 'ODEP-0001')
+        self.assertIn('Updated: Not yet recorded', proposal_index(proposals, []))
 
 if __name__ == '__main__': unittest.main()

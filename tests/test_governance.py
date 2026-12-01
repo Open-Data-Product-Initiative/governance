@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 class GovernanceTests(unittest.TestCase):
     def test_short_proposal_and_decision_safeguards(self):
         data = {'id':'ODEP-0003', 'title':'Example', 'type':'specification',
-                'status':'draft', 'created':'2026-12-01', 'updated':'2026-12-01',
+                'status':'draft',
                 'lead':None, 'specifications':['ODPS']}
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
         validator=Draft202012Validator(schema,format_checker=FormatChecker())
