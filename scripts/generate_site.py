@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote
 import markdown
 from validate_governance import ROOT,parse,validate
+from proposal_index import proposal_index
 
 out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
 shell=(ROOT/'assets/site-shell.html').read_text()
@@ -106,9 +107,9 @@ def proposal_page(path, rendered):
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
+    if not route or route == 'proposals/' or re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        style = 'landing.css' if not route else 'proposal.css'
+        style = 'landing.css' if not route else ('proposals-index.css' if route == 'proposals/' else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
@@ -120,7 +121,9 @@ for path,route in routes.items():
     if re.fullmatch(r'proposals/ODEP-[0-9]+\.md', path):
         content=proposal_page(path, content)
     if path=='proposals/README.md':
-        content+='<h2>All proposals</h2><p>Statuses include draft, proposed, community review, accepted, rejected, deferred, implementation, released, withdrawn and superseded. Approval is subject to the charter.</p><ul>'+''.join(f'<li><a href="/governance/proposals/{p.stem}/">{html.escape(p.stem)}: {html.escape(parse(p.read_text())[0]["title"])}</a> — {html.escape(parse(p.read_text())[0]["status"])}</li>' for p in sorted((ROOT/'proposals').glob('ODEP-*.md')))+'</ul>'
+        proposals = [parse(p.read_text())[0] for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
+        decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]
+        content = proposal_index(proposals, decisions)
     if path=='decisions/README.md':
         records=sorted((ROOT/'decisions').glob('DEC-*.md'))
         if records: content+='<h2>Recorded decisions</h2><ul>'+''.join(f'<li><a href="/governance/decisions/{p.stem}/">{html.escape(p.stem)}: {html.escape(parse(p.read_text())[0]["title"])}</a> — {html.escape(parse(p.read_text())[0]["date"])}</li>' for p in records)+'</ul>'
