@@ -25,3 +25,7 @@ The [roadmap](roadmap/README.md) is generated from proposals and decisions. It g
 ## Participate
 
 Discuss an enhancement or request meeting details through [GitHub issues](https://github.com/Open-Data-Product-Initiative/governance/issues). See [contribution and agent guidance](CONTRIBUTING.md) and the [proposal guide](proposals/README.md).
+
+## Proposed TSC membership expansion
+
+[ODEP-0003](proposals/ODEP-0003.md) proposes an open membership model and a clearer operating model for the TSC, maintainers and community. The proposal is a draft; existing public profiles do not themselves establish appointments or voting rights. [Explore the proposal](proposals/ODEP-0003.md) or [express interest](https://opendataproducts.org/governance/tsc/join/).

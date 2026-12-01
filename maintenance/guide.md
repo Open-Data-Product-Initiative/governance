@@ -87,3 +87,7 @@ Finally, RC is published as a new version of ODPS.
 - Blog post about the release is published on Medium, https://blog.opendataproducts.org/ 
 
 
+
+## Proposed governance clarification
+
+[ODEP-0003](../proposals/ODEP-0003.md) proposes a clearer division between TSC oversight and maintainer-led execution. Until authorized adoption or delegation, the release alignment and review steps above remain applicable. Routine editorial work can follow existing maintainer practice; material changes follow the applicable proposal and decision process.
