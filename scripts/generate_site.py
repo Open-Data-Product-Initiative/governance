@@ -78,8 +78,11 @@ def proposal_page(path, rendered):
                   for anchor, label in parser.headings if anchor)
     esc = html.escape
     specs = ', '.join(data['specifications']) if data['specifications'] else 'Not specified'
-    metadata = [('Type', data['type'].replace('-', ' ').title()),
+    metadata = [('Proposal lead', data['lead']['name'] if data.get('lead') else 'Not assigned'),
+                ('Type', data['type'].replace('-', ' ').title()),
                 ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
+    if data.get('implementation', {}).get('owner'):
+        metadata.append(('Implementation owner', data['implementation']['owner']['name']))
     if data.get('targetRelease'):
         metadata.append(('Target release', data['targetRelease']))
     if data.get('reviewDeadline'):

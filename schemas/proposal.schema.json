@@ -9,6 +9,7 @@
     "status",
     "created",
     "updated",
+    "lead",
     "authors",
     "specifications",
     "targetRelease",
@@ -201,8 +202,62 @@
             "minLength": 1
           },
           "uniqueItems": true
+        },
+        "owner": {
+          "description": "Optional implementation owner; may differ from the proposal lead.",
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": ".*\\S.*"
+                },
+                "github": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": ".*\\S.*"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
+    },
+    "lead": {
+      "description": "Person accountable for moving the proposal to an authorized decision.",
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            },
+            "github": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "allOf": [
@@ -252,6 +307,47 @@
           "supersededBy": {
             "type": "string",
             "pattern": "^ODEP-[0-9]{4,}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "proposed",
+              "community-review",
+              "accepted",
+              "rejected",
+              "deferred",
+              "implementation",
+              "released",
+              "superseded"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lead": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              },
+              "github": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              }
+            },
+            "additionalProperties": false
           }
         }
       }

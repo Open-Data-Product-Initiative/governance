@@ -5,6 +5,7 @@ type: governance
 status: draft
 created: '2026-12-01'
 updated: '2026-12-01'
+lead: null  # Assign a named lead before submission.
 authors: []
 specifications: []
 targetRelease: null
@@ -18,6 +19,7 @@ supersedes: []
 supersededBy: null
 relatedProposals: []
 implementation:
+  owner: null  # May be a different person from the proposal lead.
   references: []
   releasedIn: []
 ---
@@ -74,7 +76,7 @@ Describe this section, or explain why it is not applicable.
 
 ## Implementation Plan
 
-Describe this section, or explain why it is not applicable.
+Describe implementation and its responsibilities separately from the proposal lead. Name the implementation owner in the metadata when known, or explain why the section is not applicable.
 
 ## References
 
