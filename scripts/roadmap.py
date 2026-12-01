@@ -1,4 +1,4 @@
-"""Build the roadmap from accepted proposal and decision records."""
+"""Build a roadmap from proposal states and linked decision records."""
 from html import escape
 
 SITE = 'https://opendataproducts.org/governance/'
@@ -10,14 +10,19 @@ def build_roadmap(specifications, proposals, decisions):
     cross_cutting, unassigned = [], []
     for proposal in proposals:
         decision = decisions_by_id.get((proposal.get('decision') or {}).get('id'))
-        if proposal['status'] not in ('accepted', 'implementation', 'released') or not decision or decision['outcome'] != 'accepted' or proposal['id'] not in decision['relatedProposals']:
+        status = proposal['status']
+        if status in ('draft', 'proposed', 'community-review', 'deferred'):
+            approval = 'under-consideration'
+        elif status in ('accepted', 'implementation', 'released') and decision and decision['outcome'] == 'accepted' and proposal['id'] in decision['relatedProposals']:
+            approval = 'accepted'
+        else:
             continue
         names = proposal.get('specifications', [])
         targets = proposal.get('targetReleases') or {}
         legacy_target = proposal.get('targetRelease')
         entry = {'id': proposal['id'], 'title': proposal['title'], 'type': proposal['type'],
                  'status': proposal['status'], 'specifications': names, 'targetReleases': targets,
-                 'targetRelease': legacy_target, 'decision': decision['id'],
+                 'targetRelease': legacy_target, 'decision': decision['id'] if decision else None, 'approval': approval,
                  'url': SITE + 'proposals/' + proposal['id'] + '/'}
         # Process, governance and tooling items may affect several specifications without being a versioned specification change.
         if proposal['type'] not in ('specification', 'interoperability'):
@@ -42,7 +47,10 @@ def render_roadmap(data):
         ident = escape(item['id'])
         title = escape(item['title'])
         status = escape(item['status'].replace('-', ' ').title())
-        parts = [f'<span class="index-status">{status}</span>']
+        pending = item['approval'] == 'under-consideration'
+        badge_class = 'roadmap-pending' if pending else 'roadmap-approved'
+        badge = status + ' · Not approved' if pending else status
+        parts = [f'<span class="index-status {badge_class}">{badge}</span>']
         if spec is not None:
             version = item.get('targetVersion')
             parts.append('Target version: '+(escape(version) if version else 'Not specified'))
@@ -60,18 +68,24 @@ def render_roadmap(data):
                 f'<span class="index-row-meta">{"".join(f"<span>{part}</span>" for part in parts)}</span></a></li>')
     sections = []
     for spec in data['specifications']:
-        entries = ''.join(entry(p, spec['id']) for p in spec['proposals'])
-        body = '<ul class="index-list">'+entries+'</ul>' if entries else '<p class="index-empty">No accepted specification changes are recorded yet.</p>'
+        accepted = [p for p in spec['proposals'] if p['approval'] == 'accepted']
+        pending = [p for p in spec['proposals'] if p['approval'] == 'under-consideration']
+        body = ''
+        for label, items in [('Under consideration', pending), ('Approved changes', accepted)]:
+            if items:
+                body += '<h3 class="roadmap-group-label">'+label+'</h3><ul class="index-list">'+''.join(entry(p, spec['id']) for p in items)+'</ul>'
+        if not body:
+            body = '<p class="index-empty">No proposals are recorded for this specification yet.</p>'
         sections.append(f'<section class="index-section roadmap-spec" id="spec-{escape(spec["id"], quote=True)}"><div class="index-section-heading">'
                         f'<span class="roadmap-spec-id">{escape(spec["id"])}</span><h2>{escape(spec["name"])}</h2>'
-                        '<p>Accepted specification and interoperability proposals</p></div>'+body+'</section>')
+                        '<p>Specification and interoperability proposals</p></div>'+body+'</section>')
     def other_section(title, description, items):
         if not items: return ''
         return (f'<section class="index-section"><div class="index-section-heading"><h2>{title}</h2><p>{description}</p></div>'
                 + '<ul class="index-list">'+''.join(entry(item) for item in items)+'</ul></section>')
-    other = other_section('Cross-family and governance', 'Accepted proposals that do not represent a specific specification version.', data['crossCutting'])
-    other += other_section('Specification not assigned', 'Accepted specification proposals that need a specification target.', data['unassigned'])
+    other = other_section('Cross-family and governance', 'Governance, process and tooling proposals across the family.', data['crossCutting'])
+    other += other_section('Specification not assigned', 'Specification proposals that need a specification target.', data['unassigned'])
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>Roadmap</span></nav>
-<header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Specification roadmap</h1><p>Follow accepted changes across the standards family and see their intended release versions.</p></header>
-<div class="index-callout"><strong>Generated from proposals</strong><span>Targets are plans, not release commitments. Missing versions are shown as not specified. <a href="https://github.com/Open-Data-Product-Initiative/governance/blob/main/roadmap/odps-roadmap.md">View the historical ODPS roadmap</a>.</span></div>
+<header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Specification roadmap</h1><p>Explore proposed and accepted changes across the standards family and their intended release versions.</p></header>
+<div class="index-callout"><strong>Generated from proposals</strong><span>Drafts and proposals under review are not approved. Targets are plans, not release commitments; missing versions are shown as not specified.</span></div>
 <div class="roadmap-grid">''' + ''.join(sections) + '</div>' + other + '</div></main>')

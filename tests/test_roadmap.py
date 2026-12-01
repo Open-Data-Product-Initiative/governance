@@ -53,6 +53,23 @@ class RoadmapTests(unittest.TestCase):
                 self.assertTrue(any('unlisted specification UNKNOWN' in issue for issue in issues))
                 validate_governance.errors.clear()
 
+    def test_drafts_are_visible_without_being_presented_as_accepted(self):
+        draft = proposal('ODEP-0002', 'specification', ['ODPS'], status='draft', decision=None, targetReleases={'ODPS':'4.3'})
+        approved = proposal('ODEP-0004', 'specification', ['ODPS'], status='accepted')
+        rejected = proposal('ODEP-0003', 'specification', ['ODPS'], status='rejected')
+        data = build_roadmap(self.specs, [draft, approved, rejected], self.decisions)
+        entries = data['specifications'][0]['proposals']
+        by_id = {p['id']: p for p in entries}
+        self.assertEqual(by_id['ODEP-0002']['approval'], 'under-consideration')
+        self.assertEqual(by_id['ODEP-0002']['targetVersion'], '4.3')
+        self.assertIsNone(by_id['ODEP-0002']['decision'])
+        self.assertEqual(by_id['ODEP-0004']['approval'], 'accepted')
+        self.assertNotIn('ODEP-0003', by_id)
+        page = render_roadmap(data)
+        self.assertIn('Draft · Not approved', page)
+        self.assertIn('Target version: 4.3', page)
+        self.assertIn('Approved changes', page)
+
     def test_missing_specification_is_visible(self):
         p = proposal('ODEP-0002','specification',[])
         data = build_roadmap(self.specs, [p], self.decisions)
