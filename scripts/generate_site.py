@@ -123,7 +123,9 @@ for path,route in routes.items():
     if path=='proposals/README.md':
         proposals = [parse(p.read_text())[0] for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
         decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]
-        content = proposal_index(proposals, decisions)
+        guidance = render('docs/proposal-guide.md')
+        guidance = re.sub(r'<(/?)h([12])(?=[ >])', lambda m: '<'+m.group(1)+'h'+str(int(m.group(2))+1), guidance)
+        content = proposal_index(proposals, decisions, guidance)
     if path=='decisions/README.md':
         records=sorted((ROOT/'decisions').glob('DEC-*.md'))
         if records: content+='<h2>Recorded decisions</h2><ul>'+''.join(f'<li><a href="/governance/decisions/{p.stem}/">{html.escape(p.stem)}: {html.escape(parse(p.read_text())[0]["title"])}</a> — {html.escape(parse(p.read_text())[0]["date"])}</li>' for p in records)+'</ul>'
