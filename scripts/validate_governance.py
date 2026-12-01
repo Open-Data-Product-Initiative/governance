@@ -55,7 +55,10 @@ def load(kind):
             result[ident]=(d,p)
             def has_content(section):
                 m=re.search(r'^## '+re.escape(section)+r'\s*\n(.*?)(?=^## |\Z)',body,re.M|re.S)
-                return bool(m and re.sub(r'<!--.*?-->', '', m.group(1), flags=re.S).strip())
+                if not m: return False
+                content=re.sub(r'<!--.*?-->', '', m.group(1), flags=re.S)
+                content=re.sub(r'^> \*\*Guidance:\*\*.*$', '', content, flags=re.M)
+                return bool(content.strip())
             for section in PROPOSAL_SECTIONS if kind=='proposal' else DECISION_SECTIONS:
                 if not has_content(section): fail(p,'missing or empty section '+section)
             if kind == 'proposal' and not any(has_content(section) for section in PROPOSAL_IMPACT_SECTIONS):
