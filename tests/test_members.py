@@ -54,6 +54,11 @@ class MembershipTests(unittest.TestCase):
         join=(ROOT/'_site/tsc/join/index.html').read_text()
         self.assertIn('Help shape the future of data product standards', join)
         self.assertIn('tsc-nomination.md', join)
+        self.assertIn('/governance/tsc/role/', join)
+        role=(ROOT/'_site/tsc/role/index.html').read_text()
+        self.assertIn('What being a TSC member means', role)
+        self.assertIn('tsc-nomination.md', role)
+        self.assertIn('not a count of deployments using ODPS', role)
         self.assertIn('Individual appointments and voting rights require an authorized decision', join)
 
 if __name__=='__main__': unittest.main()
