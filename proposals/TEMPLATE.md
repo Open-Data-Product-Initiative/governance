@@ -13,22 +13,26 @@ targetReleases: {}  # Optional: {ODPS: "4.3"}
 
 # Short proposal title
 
+Replace the guidance below with your proposal. Keep it concise and link to supporting material where useful.
+
 ## Summary
 
-<!-- What are you proposing? -->
+> **Guidance:** Briefly describe the change you are proposing.
 
 ## Problem Statement
 
-<!-- What problem does it solve, and who benefits? -->
+> **Guidance:** What problem are you addressing, and who would benefit from solving it?
 
 ## Proposed Changes
 
-<!-- What should change? Link to designs or examples if available. -->
+> **Guidance:** Explain what should change. Link to a design or example if one exists.
 
 ## Impact and open questions
 
-<!-- What are the main impacts, risks, trade-offs or unanswered questions? Consider compatibility, interoperability, security and privacy where relevant. -->
+> **Guidance:** Describe the main impacts, risks and open questions. Consider compatibility, interoperability, security and privacy where relevant.
 
 ## Decision History
+
+> **Guidance:** Record the outcome and link to the decision when one is made. The proposal lead coordinates the proposal through review and decision; implementation can have a different owner.
 
 Draft. No decision has been recorded.
