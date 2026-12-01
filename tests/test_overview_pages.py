@@ -16,7 +16,7 @@ class OverviewPagesTests(unittest.TestCase):
             self.assertIn('overview-section', page)
             self.assertIn('/governance/assets/governance/proposals-index.css', page)
         self.assertIn('/governance/tsc/meetings/', tsc)
-        self.assertIn('verified voting-member list', tsc)
+        self.assertIn('current TSC voting members', tsc)
         self.assertIn('50% support rule', tsc)
         self.assertIn('No separately approved family-wide policies', policies)
         self.assertIn('/governance/decisions/DEC-0001/', policies)

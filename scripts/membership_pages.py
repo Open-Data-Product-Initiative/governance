@@ -12,8 +12,8 @@ def card(member):
     profile = escape(member.get('profile') or '', quote=True)
     assignments = ', '.join(member.get('maintains') or [])
     assignments = f'<p class="member-assignment">Recorded maintainer: {escape(assignments)}</p>' if assignments else ''
-    role = 'TSC member' if member['status'] == 'active' and 'tsc_member' in member['roles'] else ('Existing industry participant' if 'existing_industry_advisor' in member['roles'] else 'Core team')
-    status = {'voting': 'Voting member', 'non-voting': 'Non-voting member', 'unverified': 'TSC appointment and voting unverified'}[member['votingStatus']]
+    role = 'TSC member' if member['status'] in ('active', 'existing_tsc_member') and 'tsc_member' in member['roles'] else ('Existing industry participant' if 'existing_industry_advisor' in member['roles'] else 'Core team')
+    status = {'voting': 'Voting member', 'non-voting': 'Non-voting member', 'unverified': 'Voting status unverified'}[member['votingStatus']]
     perspective = ', '.join(p.replace('-', ' ').title() for p in member.get('perspectives', [])) or 'Perspective not yet recorded'
     link = f'<a href="{profile}">Professional profile</a>' if profile else ''
     return f'<article class="member-card"><img src="{photo}" alt="" loading="lazy"><div><p class="member-org">{org}</p><h3>{name}</h3><p>{title}</p><p class="member-status">{role} · {status}</p><p class="member-status">{escape(perspective)}</p>{assignments}{link}</div></article>'
@@ -22,9 +22,10 @@ def recruitment():
     return '''<section class="membership-cta"><div><p class="membership-eyebrow">BUILD WITH US</p><h2>Help shape the future of data product standards</h2><p>We welcome platform implementers, adopting organizations, independent experts and organizations planning to implement our specifications to participate in the development and governance of open data product standards.</p><a class="membership-button" href="/governance/tsc/join/">Join the Technical Steering Committee</a></div></section>'''
 
 def tsc_members(registry):
-    members = [m for m in registry['members'] if any(r in m['roles'] for r in ('existing_industry_advisor', 'core_team', 'tsc_member'))]
-    cards = ''.join(card(m) for m in members if m['status'] not in ('resigned','removed','inactive'))
-    return '''<section class="member-section"><div class="member-heading"><p class="membership-eyebrow">PEOPLE AND PERSPECTIVES</p><h2>Industry and core participants</h2><p>These people appear in the existing public industry and core teams. Their TSC appointments and voting rights require verification; a website listing is not an appointment.</p></div><div class="member-grid">''' + cards + '''</div></section>
+    members = [m for m in registry['members'] if 'tsc_member' in m['roles'] and m['status'] in ('existing_tsc_member', 'active')]
+    cards = ''.join(card(m) for m in members)
+    core_cards = ''.join(card(m) for m in registry['members'] if 'core_team' in m['roles'] and m['status'] not in ('resigned', 'removed', 'inactive'))
+    return '''<section class="member-section"><div class="member-heading"><p class="membership-eyebrow">PEOPLE AND PERSPECTIVES</p><h2>Current TSC voting members</h2><p>The existing industry advisor group has been confirmed as current voting members. Voting follows the Technical Charter; historical appointment details have not been supplied.</p></div><div class="member-grid">''' + cards + '''</div></section><section class="member-section"><div class="member-heading"><h2>Maintainers and core team</h2><p>The team responsible for technical development and operational work.</p></div><div class="member-grid">''' + core_cards + '''</div></section>
 <section class="operating-model"><p class="membership-eyebrow">HOW WE WORK</p><h2>From direction to delivery</h2><p>The adopted model connects technical oversight, maintainer-led work and open participation. Individual appointments and delegations remain subject to authorized decisions.</p><div class="model-flow"><div><strong>Technical Steering Committee</strong><span>Direction and oversight</span></div><span class="model-arrow" aria-hidden="true">→</span><div><strong>Specification maintainers</strong><span>Technical preparation and coordination</span></div><span class="model-arrow" aria-hidden="true">→</span><div><strong>Development and releases</strong><span>Execution under approved procedures</span></div></div><p class="model-community">Open community participation throughout</p></section>''' + recruitment()
 
 def join_page():

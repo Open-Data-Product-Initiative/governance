@@ -15,12 +15,16 @@ class MembershipTests(unittest.TestCase):
         data, errors = load_members(ROOT)
         self.assertEqual(errors, [])
         self.assertEqual(len(data['members']), 14)
-        self.assertTrue(all(m['votingStatus'] == 'unverified' for m in data['members']))
+        self.assertEqual(sum(m['votingStatus'] == 'voting' for m in data['members']), 10)
         people = {m['id']: m for m in data['members']}
         self.assertIn('ODPS', people['jarkko-moilanen']['maintains'])
         self.assertIn('ODPG', people['zaher-abou-shakra']['maintains'])
         self.assertEqual(people['manfred-sorg']['maintains'], [])
-        self.assertIn('TSC appointment and voting unverified', tsc_members(data))
+        existing = [m for m in data['members'] if m['status'] == 'existing_tsc_member']
+        self.assertEqual(len(existing), 10)
+        self.assertTrue(all('tsc_member' in m['roles'] and m.get('membershipEvidence') for m in existing))
+        self.assertIn('Current TSC voting members', tsc_members(data))
+        self.assertIn('Voting member', tsc_members(data))
         self.assertIn('tsc-nomination.md', join_page())
 
     def test_duplicate_and_unsubstantiated_appointments_are_rejected(self):
@@ -35,6 +39,10 @@ class MembershipTests(unittest.TestCase):
             (root/'tsc/members.yaml').write_text(yaml.safe_dump({'members':[member]}))
             self.assertTrue(any('does not exist' in issue for issue in load_members(root)[1]))
             member['appointmentDecision']=None
+            (root/'tsc/members.yaml').write_text(yaml.safe_dump({'members':[member]}))
+            self.assertTrue(load_members(root)[1])
+            member['status']='existing_tsc_member'
+            member.pop('membershipEvidence', None)
             (root/'tsc/members.yaml').write_text(yaml.safe_dump({'members':[member]}))
             self.assertTrue(load_members(root)[1])
 

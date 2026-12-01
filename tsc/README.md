@@ -15,11 +15,13 @@ The Technical Steering Committee (TSC) provides technical oversight for the Open
 
 The [Technical Charter](../CHARTER.md), sections 2–3, sets out the TSC's technical oversight, membership, decision and quorum rules. Meetings are intended to be public. The TSC may elect a chair to preside over meetings and serve as the LF AI & Data contact, or designate another member as contact. The charter does not specify a fixed election schedule.
 
+The TSC seeks consensus. When a vote is needed, each voting member has one vote; meeting quorum is at least half of all voting members. Ordinary meeting votes require a majority of those present, and electronic votes without a meeting require a majority of all voting members. Charter exceptions apply.
+
 The enhancement process is recorded in [ODEP-0001](../proposals/ODEP-0001.md) and [DEC-0001](../decisions/DEC-0001.md). Formal authority across the wider specification family requires confirmation.
 
 ## Meetings and participation
 
-A verified voting-member list is not available in this repository. See the [meetings page](meetings/readme.md) for the next meeting, or [contact the TSC through a GitHub issue](https://github.com/Open-Data-Product-Initiative/governance/issues) to participate or request details.
+The [current TSC voting members](MEMBERS.md) are recorded in the membership registry. See the [meetings page](meetings/readme.md) for the next meeting, or [contact the TSC through a GitHub issue](https://github.com/Open-Data-Product-Initiative/governance/issues) to participate or request details.
 
 ## Historical records
 
@@ -29,4 +31,4 @@ The [May 2026 minutes](meetings/2026/tsc-2026-05-17.md) record specification mai
 
 ## Membership and the operating model
 
-The TSC oversees technical direction, maintainers lead technical preparation and development, and the open community contributes throughout. Existing website profiles are presented as public participants, with TSC appointment and voting rights unverified unless supported by a decision. [ODEP-0003](../proposals/ODEP-0003.md) establishes broader membership and maintainer-led governance, accepted in [DEC-0002](../decisions/DEC-0002.md). [Explore membership and express interest](https://opendataproducts.org/governance/tsc/join/).
+The TSC oversees technical direction, maintainers lead technical preparation and development, and the open community contributes throughout. The existing industry advisors have been confirmed as current TSC voting members; historical appointment details have not been supplied. [ODEP-0003](../proposals/ODEP-0003.md) establishes broader membership and maintainer-led governance, accepted in [DEC-0002](../decisions/DEC-0002.md). [Explore membership and express interest](https://opendataproducts.org/governance/tsc/join/).
