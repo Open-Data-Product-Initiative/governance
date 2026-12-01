@@ -7,15 +7,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/team-3.png
   profile: https://www.linkedin.com/in/toni-luhti/
   description: Commercial operations
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: tekla-wannas
   name: Tekla Wannas
   github: null
@@ -24,15 +27,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/team-4.png
   profile: https://www.linkedin.com/in/tekla-wannas/
   description: Ecosystem & Marketing
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: antti-poikola
   name: Antti Poikola
   github: null
@@ -41,15 +47,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/team-5.png
   profile: https://www.linkedin.com/in/poikola/
   description: Data Architecture Specialist
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: elias-helou
   name: Elias Helou
   github: null
@@ -58,15 +67,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/elias.png
   profile: https://www.linkedin.com/in/eh-veso/
   description: Applying Sovereign, Secure & Useful AI
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: ron-tolido
   name: Ron Tolido
   github: null
@@ -75,15 +87,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/testmonail-8.png
   profile: https://nl.linkedin.com/in/rtolido
   description: CTO and Executive VP, Techstraordinary
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: ricardo-miranda-santos
   name: Ricardo Miranda Santos
   github: null
@@ -92,15 +107,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/ricardo-miranda-santos.jpg
   profile: https://www.linkedin.com/in/ricardo-miranda-santos-en/
   description: Data & AI Engineer, GenAI and regulated data workflows
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: vinod-ganesan
   name: Vinod Ganesan
   github: null
@@ -109,15 +127,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/vinod-ganesan.jpg
   profile: https://www.linkedin.com/in/vinod-ganesan-96b78366/
   description: Technology sales leader, data and AI platforms
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: lukas-hohl
   name: Lukas Hohl
   github: null
@@ -126,15 +147,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/testmonail-4.png
   profile: https://www.linkedin.com/in/lhohl/
   description: Co-Founder & CPO, Beyond Civic
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: ravi-korlimarla
   name: Ravi Korlimarla
   github: null
@@ -143,15 +167,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/ravi-korlimarla.jpg
   profile: https://www.linkedin.com/in/kravishankar/
   description: Data & AI leader, enterprise platforms
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: daniel-kocot
   name: Daniel Kocot
   github: null
@@ -160,15 +187,18 @@ members:
   perspectives: []
   roles:
   - existing_industry_advisor
-  votingStatus: unverified
+  - tsc_member
+  votingStatus: voting
   appointmentDate: null
   termExpiration: null
   appointmentDecision: null
-  status: existing_public_participant
+  status: existing_tsc_member
   maintains: []
   photo: https://opendataproducts.org/images/daniel-kocot.jpg
   profile: https://www.linkedin.com/in/danielkocot/
   description: Integration strategy and APIs as digital products
+  membershipEvidence: Jarkko Moilanen confirmed the existing advisor group as current TSC voting members on 2026-12-01; historical
+    appointment details have not been supplied.
 - id: jarkko-moilanen
   name: Dr. Jarkko Moilanen
   github: kyyberi

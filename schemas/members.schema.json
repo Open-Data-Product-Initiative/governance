@@ -145,7 +145,8 @@
               "active",
               "inactive",
               "resigned",
-              "removed"
+              "removed",
+              "existing_tsc_member"
             ]
           },
           "maintains": {
@@ -190,6 +191,11 @@
                 "type": "null"
               }
             ]
+          },
+          "membershipEvidence": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
           }
         },
         "allOf": [
@@ -203,23 +209,39 @@
             },
             "then": {
               "properties": {
-                "status": {
-                  "const": "active"
-                },
-                "appointmentDecision": {
-                  "type": "string",
-                  "pattern": "^DEC-[0-9]{4,}$"
-                },
-                "appointmentDate": {
-                  "type": "string",
-                  "format": "date"
-                },
                 "roles": {
                   "contains": {
                     "const": "tsc_member"
                   }
                 }
-              }
+              },
+              "anyOf": [
+                {
+                  "properties": {
+                    "status": {
+                      "const": "active"
+                    },
+                    "appointmentDecision": {
+                      "type": "string",
+                      "pattern": "^DEC-[0-9]{4,}$"
+                    },
+                    "appointmentDate": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "status": {
+                      "const": "existing_tsc_member"
+                    }
+                  },
+                  "required": [
+                    "membershipEvidence"
+                  ]
+                }
+              ]
             }
           },
           {
@@ -240,6 +262,27 @@
                   "type": "string",
                   "format": "date"
                 },
+                "roles": {
+                  "contains": {
+                    "const": "tsc_member"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "existing_tsc_member"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "membershipEvidence"
+              ],
+              "properties": {
                 "roles": {
                   "contains": {
                     "const": "tsc_member"
