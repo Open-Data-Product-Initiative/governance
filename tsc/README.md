@@ -8,4 +8,4 @@ The [June 2024 minutes](meetings/2024/tsc-2024-06-13.md) record quarterly meetin
 - [Meeting records](meetings/readme.md)
 - [Elections](elections/README.md)
 
-A current meeting schedule and verified voting-member list are not available in this repository. Contact the TSC via a GitHub issue to participate or request details. Public discussion, improved records and family-wide ODEP procedures are proposed in [ODEP-0001](../proposals/ODEP-0001.md).
+A current meeting schedule and verified voting-member list are not available in this repository. Contact the TSC via a GitHub issue to participate or request details. The enhancement process is recorded in [ODEP-0001](../proposals/ODEP-0001.md) and [DEC-0001](../decisions/DEC-0001.md); formal authority across the wider family requires confirmation.

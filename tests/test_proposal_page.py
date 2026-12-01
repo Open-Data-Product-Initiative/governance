@@ -24,7 +24,7 @@ class ProposalPageTests(unittest.TestCase):
         page = (ROOT / '_site/proposals/ODEP-0001/index.html').read_text()
         parser = PageIndex()
         parser.feed(page)
-        self.assertIn('proposal-status">Draft<', page)
+        self.assertIn('proposal-status">Accepted<', page)
         self.assertIn('proposal-mobile-nav', page)
         self.assertIn('implementation-plan', parser.targets)
         self.assertTrue(parser.targets)

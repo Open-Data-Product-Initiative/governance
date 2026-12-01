@@ -1,6 +1,6 @@
 # Open Data Products governance
 
-This repository collects governance information for the Open Data Products specification family. The [Technical Charter](CHARTER.md) governs the ODPS Project; the scope of formal authority over other specifications requires clarification. [ODEP-0001](proposals/ODEP-0001.md) is a draft, not an adopted policy.
+This repository collects governance information for the Open Data Products specification family. The [Technical Charter](CHARTER.md) governs the ODPS Project; the scope of formal authority over other specifications requires clarification. [ODEP-0001](proposals/ODEP-0001.md) was accepted by TSC consensus in [DEC-0001](decisions/DEC-0001.md).
 
 ## Technical Steering Committee
 
@@ -8,7 +8,7 @@ The charter assigns technical oversight to the TSC. See its [mandate and meeting
 
 ## Enhancement proposals
 
-[Browse proposals](proposals/README.md), including [ODEP-0001](proposals/ODEP-0001.md), and learn how to submit one. The draft process describes community review, decisions, implementation and release. No new proposal has yet been accepted.
+[Browse proposals](proposals/README.md), including [ODEP-0001](proposals/ODEP-0001.md), and learn how to submit one. The process describes community review, decisions, implementation and release.
 
 ## Decisions
 
