@@ -20,7 +20,7 @@ The charter assigns technical oversight to the TSC. See its [mandate and meeting
 
 ## Roadmap
 
-The [roadmap](roadmap/README.md) includes a historical ODPS roadmap. Current release dates and accepted enhancements have not been verified.
+The [roadmap](roadmap/README.md) is generated from proposals and decisions. It groups specification changes by specification and distinguishes work under consideration from accepted changes. Target versions are plans, not release commitments; the accepted governance process is tracked separately from specification changes.
 
 ## Participate
 

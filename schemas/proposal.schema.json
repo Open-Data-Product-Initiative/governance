@@ -337,7 +337,10 @@
             "type": "string",
             "pattern": "^ODEP-[0-9]{4,}$"
           }
-        }
+        },
+        "required": [
+          "supersededBy"
+        ]
       }
     },
     {
@@ -377,6 +380,44 @@
               }
             },
             "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "released"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "implementation"
+        ],
+        "properties": {
+          "implementation": {
+            "required": [
+              "references",
+              "releasedIn"
+            ],
+            "properties": {
+              "references": {
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": ".*\\S.*"
+                }
+              },
+              "releasedIn": {
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": ".*\\S.*"
+                }
+              }
+            }
           }
         }
       }

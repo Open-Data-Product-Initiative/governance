@@ -51,6 +51,27 @@ class GovernanceTests(unittest.TestCase):
         data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text()); data['status']='accepted'; data['decision']={'id':None,'date':None,'reference':None}
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
         self.assertTrue(list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data)))
+    def test_superseded_proposal_requires_replacement(self):
+        data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text())
+        validator=Draft202012Validator(json.loads((ROOT/'schemas/proposal.schema.json').read_text()))
+        data['status']='superseded'
+        data.pop('supersededBy', None)
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['supersededBy']='ODEP-0002'
+        self.assertFalse(list(validator.iter_errors(data)))
+
+    def test_released_proposal_requires_versions_and_supporting_evidence(self):
+        data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text())
+        validator=Draft202012Validator(json.loads((ROOT/'schemas/proposal.schema.json').read_text()),format_checker=FormatChecker())
+        data['status']='released'
+        data.pop('implementation', None)
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['implementation']={'references': [], 'releasedIn': ['ODPS 4.3']}
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['implementation']={'references': ['https://example.org/releases/4.3'], 'releasedIn': []}
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['implementation']={'references': ['https://example.org/releases/4.3'], 'releasedIn': ['ODPS 4.3']}
+        self.assertFalse(list(validator.iter_errors(data)))
     def test_submitted_proposal_requires_named_lead(self):
         data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text())
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
