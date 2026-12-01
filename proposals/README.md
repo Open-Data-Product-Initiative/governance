@@ -9,3 +9,5 @@ Lifecycle transitions: draft → proposed or withdrawn; proposed → community-r
 See the [practical submission guide](../docs/proposal-guide.md) and use [TEMPLATE.md](TEMPLATE.md). Common sections are mandatory; type-dependent technical sections can say “Not applicable” with a reason. Governance proposals do not need invented technical content. Schemas describe metadata; CI checks form and consistency, not authority.
 
 ODEP-0001 was accepted as the initial process before its lifecycle was in force. The validation bootstrap allows this one transition from draft to accepted only with its recorded decision; it does not establish that a community-review period occurred.
+
+The [roadmap](../roadmap/README.md) is generated from accepted proposal and decision records. Name affected specifications in `specifications` and record intended versions in `targetReleases`, keyed by specification (for example, `{ODPS: "4.3", ODPC: "1.2"}`). A missing target is shown as not specified. Legacy `targetRelease` is used only when one specification is listed; it does not assign one version to multiple specifications. Targets are plans, not proof of release.

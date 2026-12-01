@@ -61,6 +61,8 @@ def load(kind):
 def validate(base=None):
     proposals=load('proposal'); decisions=load('decision')
     for ident,(d,p) in proposals.items():
+        for target_spec in (d.get('targetReleases') or {}):
+            if target_spec not in d.get('specifications', []): fail(p,'target release references an unlisted specification '+target_spec)
         for ref in d.get('relatedProposals',[])+d.get('supersedes',[])+([d['supersededBy']] if d.get('supersededBy') else []):
             if ref not in proposals or ref==ident: fail(p,'invalid proposal reference '+str(ref))
         dec=d.get('decision') or {}; did=dec.get('id')

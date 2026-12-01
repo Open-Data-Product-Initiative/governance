@@ -258,6 +258,19 @@
           "type": "null"
         }
       ]
+    },
+    "targetReleases": {
+      "description": "Intended release version per specification; targets are plans, not releases.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": ".*\\S.*"
+      }
     }
   },
   "allOf": [
