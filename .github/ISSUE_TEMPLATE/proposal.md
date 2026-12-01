@@ -1,6 +1,6 @@
 ---
 name: Discuss an enhancement
-description: Start a conversation about a possible improvement
+about: Start a conversation about a possible improvement
 ---
 
 ## What problem should we solve?
