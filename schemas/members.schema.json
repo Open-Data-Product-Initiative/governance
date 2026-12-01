@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "members"
+  ],
+  "properties": {
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "github",
+          "organization",
+          "title",
+          "perspectives",
+          "roles",
+          "votingStatus",
+          "appointmentDate",
+          "termExpiration",
+          "appointmentDecision",
+          "status",
+          "maintains",
+          "photo",
+          "profile",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": ".*\\S.*"
+          },
+          "github": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organization": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "perspectives": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "specification-maintainer",
+                "platform-implementer",
+                "adopting-organization",
+                "independent-expert"
+              ]
+            }
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "existing_industry_advisor",
+                "core_team",
+                "tsc_member",
+                "specification_maintainer"
+              ]
+            }
+          },
+          "votingStatus": {
+            "enum": [
+              "unverified",
+              "voting",
+              "non-voting"
+            ]
+          },
+          "appointmentDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "termExpiration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "appointmentDecision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^DEC-[0-9]{4,}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "existing_public_participant",
+              "active",
+              "inactive",
+              "resigned",
+              "removed"
+            ]
+          },
+          "maintains": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": ".*\\S.*"
+            }
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://[^/\\s]+(?:/[^\\s]*)?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://[^/\\s]+(?:/[^\\s]*)?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": ".*\\S.*"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "votingStatus": {
+                  "const": "voting"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "active"
+                },
+                "appointmentDecision": {
+                  "type": "string",
+                  "pattern": "^DEC-[0-9]{4,}$"
+                },
+                "appointmentDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "roles": {
+                  "contains": {
+                    "const": "tsc_member"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "appointmentDecision": {
+                  "type": "string",
+                  "pattern": "^DEC-[0-9]{4,}$"
+                },
+                "appointmentDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "roles": {
+                  "contains": {
+                    "const": "tsc_member"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

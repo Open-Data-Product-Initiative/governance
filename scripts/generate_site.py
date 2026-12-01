@@ -10,6 +10,8 @@ from proposal_index import proposal_index
 from proposal_dates import proposal_record
 from decision_index import decision_index
 from meeting_index import meeting_index
+from members import load_members
+from membership_pages import tsc_members, join_page, recruitment
 from roadmap import build_roadmap, render_roadmap
 
 out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
@@ -56,7 +58,7 @@ def landing():
     decision_html = ''.join(record(d, 'decisions', 'date', 'outcome') for d in decisions)
     if not decision_html:
         decision_html = '<div class="gov-empty"><p>No structured decision records have been published yet.</p><a href="/governance/tsc/meetings/">Explore historical meeting minutes</a></div>'
-    return template.replace('{{LATEST_PROPOSALS}}', proposal_html).replace('{{LATEST_DECISIONS}}', decision_html)
+    return template.replace('{{LATEST_PROPOSALS}}', proposal_html).replace('{{LATEST_DECISIONS}}', decision_html).replace('{{RECRUITMENT}}', recruitment())
 
 class DocumentHeadings(HTMLParser):
     def __init__(self):
@@ -134,10 +136,10 @@ def overview_page(rendered, label):
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
+    if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
-        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
+        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
+        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n<link rel="stylesheet" href="/governance/assets/governance/membership.css">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
@@ -151,6 +153,10 @@ for path,route in routes.items():
         content=record_page(path, content, 'decision')
     if path=='tsc/README.md':
         content=overview_page(content, 'TSC')
+        marker = '<section class="overview-section">'
+        first = content.index(marker)
+        second = content.index(marker, first + len(marker))
+        content = content[:second] + tsc_members(load_members(ROOT)[0]) + content[second:]
     if path=='policies/README.md':
         content=overview_page(content, 'Policies')
     if path=='proposals/README.md':
@@ -170,10 +176,12 @@ for path,route in routes.items():
     if path=='tsc/meetings/readme.md':
         content = meeting_index(ROOT)
     page(route,'Open Data Products Governance',content)
+page('tsc/join/', 'Join the TSC | Open Data Products', join_page())
+(out/'members.json').write_text(json.dumps(load_members(ROOT)[0], indent=2, ensure_ascii=False)+'\n')
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
     for p in sorted((ROOT/folder).glob(prefix+'*.md')):
         d=proposal_record(p, ROOT) if kind == 'proposals' else parse(p.read_text())[0];d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
     (out/(kind+'.json')).write_text(json.dumps(records,indent=2,default=str)+'\n')
 (out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]),indent=2)+'\n')
-print('Generated',len(routes),'pages and three registries')
+print('Generated',len(routes) + 1,'pages and four registries')

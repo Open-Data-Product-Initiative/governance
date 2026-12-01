@@ -68,6 +68,10 @@ def load(kind):
 
 def validate(base=None):
     proposals=load('proposal'); decisions=load('decision')
+    from members import load_members
+    if (ROOT/'tsc/members.yaml').exists():
+        _, member_issues = load_members(ROOT)
+        errors.extend(member_issues)
     for ident,(d,p) in proposals.items():
         for target_spec in (d.get('targetReleases') or {}):
             if target_spec not in d.get('specifications', []): fail(p,'target release references an unlisted specification '+target_spec)

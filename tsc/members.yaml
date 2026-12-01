@@ -1,0 +1,246 @@
+members:
+- id: toni-luhti
+  name: DSc. Toni Luhti
+  github: null
+  organization: null
+  title: Commercial operations
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/team-3.png
+  profile: https://www.linkedin.com/in/toni-luhti/
+  description: Commercial operations
+- id: tekla-wannas
+  name: Tekla Wannas
+  github: null
+  organization: null
+  title: Ecosystem & Marketing
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/team-4.png
+  profile: https://www.linkedin.com/in/tekla-wannas/
+  description: Ecosystem & Marketing
+- id: antti-poikola
+  name: Antti Poikola
+  github: null
+  organization: null
+  title: Data Architecture Specialist
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/team-5.png
+  profile: https://www.linkedin.com/in/poikola/
+  description: Data Architecture Specialist
+- id: elias-helou
+  name: Elias Helou
+  github: null
+  organization: Veso AI
+  title: Applying Sovereign, Secure & Useful AI
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/elias.png
+  profile: https://www.linkedin.com/in/eh-veso/
+  description: Applying Sovereign, Secure & Useful AI
+- id: ron-tolido
+  name: Ron Tolido
+  github: null
+  organization: Techstraordinary
+  title: CTO and Executive VP, Techstraordinary
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/testmonail-8.png
+  profile: https://nl.linkedin.com/in/rtolido
+  description: CTO and Executive VP, Techstraordinary
+- id: ricardo-miranda-santos
+  name: Ricardo Miranda Santos
+  github: null
+  organization: null
+  title: Data & AI Engineer, GenAI and regulated data workflows
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/ricardo-miranda-santos.jpg
+  profile: https://www.linkedin.com/in/ricardo-miranda-santos-en/
+  description: Data & AI Engineer, GenAI and regulated data workflows
+- id: vinod-ganesan
+  name: Vinod Ganesan
+  github: null
+  organization: null
+  title: Technology sales leader, data and AI platforms
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/vinod-ganesan.jpg
+  profile: https://www.linkedin.com/in/vinod-ganesan-96b78366/
+  description: Technology sales leader, data and AI platforms
+- id: lukas-hohl
+  name: Lukas Hohl
+  github: null
+  organization: Beyond Civic
+  title: Co-Founder & CPO, Beyond Civic
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/testmonail-4.png
+  profile: https://www.linkedin.com/in/lhohl/
+  description: Co-Founder & CPO, Beyond Civic
+- id: ravi-korlimarla
+  name: Ravi Korlimarla
+  github: null
+  organization: null
+  title: Data & AI leader, enterprise platforms
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/ravi-korlimarla.jpg
+  profile: https://www.linkedin.com/in/kravishankar/
+  description: Data & AI leader, enterprise platforms
+- id: daniel-kocot
+  name: Daniel Kocot
+  github: null
+  organization: null
+  title: Integration strategy and APIs as digital products
+  perspectives: []
+  roles:
+  - existing_industry_advisor
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/daniel-kocot.jpg
+  profile: https://www.linkedin.com/in/danielkocot/
+  description: Integration strategy and APIs as digital products
+- id: jarkko-moilanen
+  name: Dr. Jarkko Moilanen
+  github: kyyberi
+  organization: null
+  title: Igniter and maintainer, ODPS, ODPC, ODPV, ODPR, and AI Agent SDK
+  perspectives: []
+  roles:
+  - core_team
+  - specification_maintainer
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains:
+  - ODPS
+  - ODPC
+  - ODPV
+  - AI Agent SDK
+  photo: https://opendataproducts.org/images/team-1.png
+  profile: https://www.linkedin.com/in/jarkkomoilanen/
+  description: Igniter and maintainer, ODPS, ODPC, ODPV, ODPR, and AI Agent SDK
+- id: manfred-sorg
+  name: Manfred Sorg
+  github: null
+  organization: null
+  title: Maintainer
+  perspectives: []
+  roles:
+  - core_team
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/manfred.png
+  profile: https://www.linkedin.com/in/manfred-sorg/
+  description: Maintainer
+- id: zaher-abou-shakra
+  name: Zaher Abou Shakra, PMP®
+  github: null
+  organization: null
+  title: Maintainer, ODPG and graph-based value relationships
+  perspectives: []
+  roles:
+  - core_team
+  - specification_maintainer
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains:
+  - ODPG
+  photo: https://opendataproducts.org/images/zaher.png
+  profile: https://www.linkedin.com/in/zaher-abou-shakra/
+  description: Maintainer, ODPG and graph-based value relationships
+- id: nazia-hasan
+  name: Nazia Hasan
+  github: null
+  organization: null
+  title: Product Experience Lead
+  perspectives: []
+  roles:
+  - core_team
+  votingStatus: unverified
+  appointmentDate: null
+  termExpiration: null
+  appointmentDecision: null
+  status: existing_public_participant
+  maintains: []
+  photo: https://opendataproducts.org/images/nazia-hasan.jpg
+  profile: https://www.linkedin.com/in/naziahasan/
+  description: Product Experience Lead

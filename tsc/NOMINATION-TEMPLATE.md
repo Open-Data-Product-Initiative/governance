@@ -1,0 +1,3 @@
+# TSC membership expression of interest
+
+Use the [nomination issue](https://github.com/Open-Data-Product-Initiative/governance/issues/new?template=tsc-nomination.md) to provide a name, GitHub username, affiliation and professional role, relevant perspective and expertise, current or planned adoption, motivation, expected contributions, participation expectations, relevant conflicts and consent to publish professional details. Please do not include unnecessary personal information. Nominations are public and do not grant membership or voting rights. The expanded model remains a draft pending authorized adoption.

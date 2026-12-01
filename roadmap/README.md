@@ -5,3 +5,5 @@ The public roadmap is generated from proposal metadata and linked decision recor
 Edit the proposal's `specifications` and per-specification `targetReleases` fields to update the roadmap; no separate roadmap entries are maintained. A target is a plan, not a release commitment. The specification family catalog is listed in [specifications.json](specifications.json).
 
 The [historical ODPS roadmap](odps-roadmap.md) records 2024 plans and is not evidence of current release commitments.
+
+[ODEP-0003](../proposals/ODEP-0003.md) proposes membership expansion and maintainer-led governance. It appears as a draft governance proposal rather than an accepted specification release.
