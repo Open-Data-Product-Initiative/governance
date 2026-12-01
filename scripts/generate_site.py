@@ -2,6 +2,7 @@
 """Generate GitHub Pages from governance Markdown and the main-site shell."""
 import html,json,re,shutil
 from pathlib import Path
+from html.parser import HTMLParser
 from urllib.parse import unquote
 import markdown
 from validate_governance import ROOT,parse,validate
@@ -23,7 +24,7 @@ def render(path):
         target=posixpath.normpath(target)
         fragment=('#'+url.split('#',1)[1]) if '#' in url else ''
         return f'[{label}]('+('/governance/'+routes[target] if target in routes else (base.replace('/blob/','/tree/') if (ROOT/target).is_dir() else base)+target)+fragment+')'
-    return markdown.markdown(re.sub(r'\[([^\]]+)\]\(([^ )]+)\)',link,text),extensions=['tables','fenced_code'])
+    return markdown.markdown(re.sub(r'\[([^\]]+)\]\(([^ )]+)\)',link,text),extensions=['tables','fenced_code','toc'])
 def latest_records(folder, prefix, date_field):
     records = []
     for p in (ROOT / folder).glob(prefix + '-*.md'):
@@ -51,12 +52,61 @@ def landing():
         decision_html = '<div class="gov-empty"><p>No structured decision records have been published yet.</p><a href="/governance/tsc/meetings/">Explore historical meeting minutes</a></div>'
     return template.replace('{{LATEST_PROPOSALS}}', proposal_html).replace('{{LATEST_DECISIONS}}', decision_html)
 
+class ProposalHeadings(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.headings = []
+        self.current = None
+    def handle_starttag(self, tag, attrs):
+        if tag == 'h2':
+            self.current = [dict(attrs).get('id', ''), '']
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current[1] += data
+    def handle_endtag(self, tag):
+        if tag == 'h2' and self.current is not None:
+            self.headings.append(self.current)
+            self.current = None
+
+def proposal_page(path, rendered):
+    data, _ = parse((ROOT / path).read_text())
+    # Front matter supplies the page heading; preserve the remaining Markdown body.
+    body = re.sub(r'^<h1(?: [^>]*)?>.*?</h1>\s*', '', rendered, count=1, flags=re.S)
+    parser = ProposalHeadings()
+    parser.feed(body)
+    nav = ''.join(f'<li><a href="#{html.escape(anchor, quote=True)}">{html.escape(label)}</a></li>'
+                  for anchor, label in parser.headings if anchor)
+    esc = html.escape
+    specs = ', '.join(data['specifications']) if data['specifications'] else 'Not specified'
+    metadata = [('Type', data['type'].replace('-', ' ').title()),
+                ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
+    if data.get('targetRelease'):
+        metadata.append(('Target release', data['targetRelease']))
+    if data.get('reviewDeadline'):
+        metadata.append(('Review deadline', data['reviewDeadline']))
+    if data.get('authors'):
+        metadata.append(('Authors', ', '.join(author['name'] for author in data['authors'])))
+    meta = ''.join(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>' for label, value in metadata)
+    return (f'<main class="proposal-page"><div class="proposal-wrap">'
+            f'<nav class="proposal-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a>'
+            f'<span aria-hidden="true">/</span><a href="/governance/proposals/">Proposals</a>'
+            f'<span aria-hidden="true">/</span><span>{esc(data["id"])}</span></nav>'
+            f'<header class="proposal-header"><div class="proposal-labels"><span class="proposal-id">{esc(data["id"])}</span>'
+            f'<span class="proposal-status">{esc(data["status"].replace("-", " ").title())}</span></div>'
+            f'<h1>{esc(data["title"])}</h1><dl class="proposal-metadata">{meta}</dl></header>'
+            f'<div class="proposal-layout"><aside class="proposal-sidebar"><nav aria-label="Proposal sections">'
+            f'<h2>On this page</h2><ol>{nav}</ol></nav></aside>'
+            f'<div class="proposal-content"><details class="proposal-mobile-nav"><summary>On this page</summary>'
+            f'<nav aria-label="Proposal sections"><ol>{nav}</ol></nav></details>'
+            f'<article class="proposal-article">{body}</article></div></div></div></main>')
+
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route:
+    if not route or re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        page_shell = page_shell.replace('</head>', '<link rel="stylesheet" href="/governance/assets/governance/landing.css">\n</head>')
+        style = 'landing.css' if not route else 'proposal.css'
+        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
@@ -64,6 +114,8 @@ for path,route in routes.items():
     content=render(path)
     if path=='README.md':
         content=landing()
+    if re.fullmatch(r'proposals/ODEP-[0-9]+\.md', path):
+        content=proposal_page(path, content)
     if path=='proposals/README.md':
         content+='<h2>All proposals</h2><p>Statuses include draft, proposed, community review, accepted, rejected, deferred, implementation, released, withdrawn and superseded. Approval is subject to the charter.</p><ul>'+''.join(f'<li><a href="/governance/proposals/{p.stem}/">{html.escape(p.stem)}: {html.escape(parse(p.read_text())[0]["title"])}</a> — {html.escape(parse(p.read_text())[0]["status"])}</li>' for p in sorted((ROOT/'proposals').glob('ODEP-*.md')))+'</ul>'
     if path=='decisions/README.md':
