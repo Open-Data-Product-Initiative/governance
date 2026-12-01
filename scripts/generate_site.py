@@ -7,6 +7,7 @@ from urllib.parse import unquote
 import markdown
 from validate_governance import ROOT,parse,validate
 from proposal_index import proposal_index
+from proposal_dates import proposal_record
 from decision_index import decision_index
 from meeting_index import meeting_index
 from roadmap import build_roadmap, render_roadmap
@@ -32,9 +33,9 @@ def render(path):
 def latest_records(folder, prefix, date_field):
     records = []
     for p in (ROOT / folder).glob(prefix + '-*.md'):
-        data, _ = parse(p.read_text())
+        data = proposal_record(p, ROOT) if folder == 'proposals' else parse(p.read_text())[0]
         records.append(data)
-    return sorted(records, key=lambda record: (record[date_field], record['id']), reverse=True)[:3]
+    return sorted(records, key=lambda record: (record[date_field] or '', record['id']), reverse=True)[:3]
 
 def landing():
     template = (ROOT / 'assets/governance/landing.html').read_text()
@@ -43,10 +44,11 @@ def landing():
     def record(item, folder, date_field, status_field):
         ident = html.escape(item['id'])
         title = html.escape(item['title'])
-        date = html.escape(item[date_field])
+        date = html.escape(item[date_field]) if item[date_field] else ''
+        date_markup = f'<time datetime="{date}">{date}</time>' if date else '<span>Not yet recorded</span>'
         status = html.escape(item[status_field].replace('-', ' ').title())
         return (f'<article class="gov-record"><div class="gov-record-meta"><span>{ident}</span>'
-                f'<span class="gov-status">{status}</span><time datetime="{date}">{date}</time></div>'
+                f'<span class="gov-status">{status}</span>{date_markup}</div>'
                 f'<h4><a href="/governance/{folder}/{ident}/">{title}</a></h4></article>')
     proposal_html = ''.join(record(d, 'proposals', 'updated', 'status') for d in proposals)
     if not proposal_html:
@@ -73,7 +75,7 @@ class DocumentHeadings(HTMLParser):
             self.current = None
 
 def record_page(path, rendered, kind):
-    data, _ = parse((ROOT / path).read_text())
+    data = proposal_record(ROOT / path, ROOT) if kind == 'proposal' else parse((ROOT / path).read_text())[0]
     # Front matter supplies the page heading; preserve the remaining Markdown body.
     body = re.sub(r'^<h1(?: [^>]*)?>.*?</h1>\s*', '', rendered, count=1, flags=re.S)
     parser = DocumentHeadings()
@@ -87,7 +89,7 @@ def record_page(path, rendered, kind):
         specs = ', '.join(data['specifications']) if data['specifications'] else 'Not specified'
         metadata = [('Proposal lead', data['lead']['name'] if data.get('lead') else 'Not assigned'),
                     ('Type', data['type'].replace('-', ' ').title()),
-                    ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
+                    ('Created', data['created'] or 'Not yet recorded'), ('Updated', data['updated'] or 'Not yet recorded'), ('Specifications', specs)]
         if data.get('implementation', {}).get('owner'):
             metadata.append(('Implementation owner', data['implementation']['owner']['name']))
         if data.get('targetReleases'):
@@ -141,7 +143,7 @@ for path,route in routes.items():
     if re.fullmatch(r'decisions/DEC-[0-9]+\.md', path):
         content=record_page(path, content, 'decision')
     if path=='proposals/README.md':
-        proposals = [parse(p.read_text())[0] for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
+        proposals = [proposal_record(p, ROOT) for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
         decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]
         guidance = render('docs/proposal-guide.md')
         guidance = re.sub(r'<(/?)h([12])(?=[ >])', lambda m: '<'+m.group(1)+'h'+str(int(m.group(2))+1), guidance)
@@ -160,7 +162,7 @@ for path,route in routes.items():
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
     for p in sorted((ROOT/folder).glob(prefix+'*.md')):
-        d,_=parse(p.read_text());d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
+        d=proposal_record(p, ROOT) if kind == 'proposals' else parse(p.read_text())[0];d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
     (out/(kind+'.json')).write_text(json.dumps(records,indent=2,default=str)+'\n')
 (out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]),indent=2)+'\n')
 print('Generated',len(routes),'pages and three registries')

@@ -3,8 +3,6 @@ id: ODEP-0000  # Replace with the next available ID.
 title: Short proposal title
 type: specification  # specification, governance, interoperability, process, tooling, informational
 status: draft
-created: 'YYYY-MM-DD'
-updated: 'YYYY-MM-DD'
 lead: null  # Name the lead before submission: {name: Full Name}
 collaborators: []  # Optional: [{name: Full Name}]
 specifications: []  # For example: [ODPS]
