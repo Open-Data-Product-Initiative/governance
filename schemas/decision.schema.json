@@ -47,6 +47,26 @@
         "deferred",
         "other"
       ]
+    },
+    "reviewException": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approvedBy",
+        "rationale"
+      ],
+      "properties": {
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": ".*\\S.*"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": ".*\\S.*"
+        }
+      }
     }
   }
 }

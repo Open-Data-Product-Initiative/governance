@@ -66,6 +66,14 @@ def load(kind):
         except (ValueError,yaml.YAMLError) as e: fail(p,str(e))
     return result
 
+def expedited_acceptance(before, after, decision):
+    """Recognize a recorded review exception, not the authority behind it."""
+    exception = decision.get('reviewException') or {}
+    return (before in ('draft', 'proposed') and after == 'accepted'
+            and decision.get('outcome') == 'accepted'
+            and bool(str(exception.get('approvedBy') or '').strip())
+            and bool(str(exception.get('rationale') or '').strip()))
+
 def validate(base=None):
     proposals=load('proposal'); decisions=load('decision')
     from members import load_members
@@ -95,7 +103,8 @@ def validate(base=None):
                     if before!=after and after not in TRANSITIONS.get(before,set()):
                         # Bootstrap the initial process only when its own recorded TSC decision accepts it.
                         bootstrap = ident == 'ODEP-0001' and before == 'draft' and after == 'accepted' and did == 'DEC-0001' and did in decisions and decisions[did][0].get('outcome') == 'accepted'
-                        if not bootstrap: fail(p,f'illegal transition {before} → {after}')
+                        expedited = bool(did and did in decisions and expedited_acceptance(before, after, decisions[did][0]))
+                        if not (bootstrap or expedited): fail(p,f'illegal transition {before} → {after}')
                 except (ValueError,yaml.YAMLError) as e: fail(p,'cannot parse base: '+str(e))
             elif d.get('status') != 'draft': fail(p,'new proposals must begin as draft')
     if base:

@@ -46,6 +46,6 @@ class MembershipTests(unittest.TestCase):
         join=(ROOT/'_site/tsc/join/index.html').read_text()
         self.assertIn('Help shape the future of data product standards', join)
         self.assertIn('tsc-nomination.md', join)
-        self.assertIn('does not grant an appointment or voting rights', join)
+        self.assertIn('Individual appointments and voting rights require an authorized decision', join)
 
 if __name__=='__main__': unittest.main()
