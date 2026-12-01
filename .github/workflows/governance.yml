@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 06:17 Dubai time (02:17 UTC), every day.
+    - cron: "17 2 * * *"
 permissions:
   contents: read
 jobs:
