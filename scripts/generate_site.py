@@ -24,14 +24,46 @@ def render(path):
         fragment=('#'+url.split('#',1)[1]) if '#' in url else ''
         return f'[{label}]('+('/governance/'+routes[target] if target in routes else (base.replace('/blob/','/tree/') if (ROOT/target).is_dir() else base)+target)+fragment+')'
     return markdown.markdown(re.sub(r'\[([^\]]+)\]\(([^ )]+)\)',link,text),extensions=['tables','fenced_code'])
+def latest_records(folder, prefix, date_field):
+    records = []
+    for p in (ROOT / folder).glob(prefix + '-*.md'):
+        data, _ = parse(p.read_text())
+        records.append(data)
+    return sorted(records, key=lambda record: (record[date_field], record['id']), reverse=True)[:3]
+
+def landing():
+    template = (ROOT / 'assets/governance/landing.html').read_text()
+    proposals = latest_records('proposals', 'ODEP', 'updated')
+    decisions = latest_records('decisions', 'DEC', 'date')
+    def record(item, folder, date_field, status_field):
+        ident = html.escape(item['id'])
+        title = html.escape(item['title'])
+        date = html.escape(item[date_field])
+        status = html.escape(item[status_field].replace('-', ' ').title())
+        return (f'<article class="gov-record"><div class="gov-record-meta"><span>{ident}</span>'
+                f'<span class="gov-status">{status}</span><time datetime="{date}">{date}</time></div>'
+                f'<h4><a href="/governance/{folder}/{ident}/">{title}</a></h4></article>')
+    proposal_html = ''.join(record(d, 'proposals', 'updated', 'status') for d in proposals)
+    if not proposal_html:
+        proposal_html = '<div class="gov-empty"><p>No proposals have been recorded yet.</p><a href="/governance/proposals/">Learn about proposals</a></div>'
+    decision_html = ''.join(record(d, 'decisions', 'date', 'outcome') for d in decisions)
+    if not decision_html:
+        decision_html = '<div class="gov-empty"><p>No structured decision records have been published yet.</p><a href="/governance/tsc/meetings/">Explore historical meeting minutes</a></div>'
+    return template.replace('{{LATEST_PROPOSALS}}', proposal_html).replace('{{LATEST_DECISIONS}}', decision_html)
+
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
-    p.write_text(shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
+    page_shell = shell
+    if not route:
+        page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
+        page_shell = page_shell.replace('</head>', '<link rel="stylesheet" href="/governance/assets/governance/landing.css">\n</head>')
+    p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
+shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
 for path,route in routes.items():
     content=render(path)
     if path=='README.md':
-        content='<h1>Open Data Products Governance</h1><p>Open, transparent and community-driven governance for the Open Data Products specification family under LF AI &amp; Data.</p>'+content.replace('<h1>Open Data Products governance</h1>','')
+        content=landing()
     if path=='proposals/README.md':
         content+='<h2>All proposals</h2><p>Statuses include draft, proposed, community review, accepted, rejected, deferred, implementation, released, withdrawn and superseded. Approval is subject to the charter.</p><ul>'+''.join(f'<li><a href="/governance/proposals/{p.stem}/">{html.escape(p.stem)}: {html.escape(parse(p.read_text())[0]["title"])}</a> — {html.escape(parse(p.read_text())[0]["status"])}</li>' for p in sorted((ROOT/'proposals').glob('ODEP-*.md')))+'</ul>'
     if path=='decisions/README.md':
