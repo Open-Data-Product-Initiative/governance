@@ -6,4 +6,4 @@ Edit the proposal's `specifications` and per-specification `targetReleases` fiel
 
 The [historical ODPS roadmap](odps-roadmap.md) records 2024 plans and is not evidence of current release commitments.
 
-[ODEP-0003](../proposals/ODEP-0003.md) proposes membership expansion and maintainer-led governance. It appears as a draft governance proposal rather than an accepted specification release.
+[ODEP-0003](../proposals/ODEP-0003.md) establishes membership expansion and maintainer-led governance, accepted in [DEC-0002](../decisions/DEC-0002.md). It is a governance change, not a specification release.

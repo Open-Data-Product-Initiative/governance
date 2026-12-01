@@ -88,6 +88,6 @@ Finally, RC is published as a new version of ODPS.
 
 
 
-## Proposed governance clarification
+## Governance and maintainer responsibilities
 
-[ODEP-0003](../proposals/ODEP-0003.md) proposes a clearer division between TSC oversight and maintainer-led execution. Until authorized adoption or delegation, the release alignment and review steps above remain applicable. Routine editorial work can follow existing maintainer practice; material changes follow the applicable proposal and decision process.
+[ODEP-0003](../proposals/ODEP-0003.md), accepted in [DEC-0002](../decisions/DEC-0002.md), clarifies the division between TSC oversight and maintainer-led execution. The release alignment and review steps above remain applicable unless authority is separately delegated. Routine editorial work can follow existing maintainer practice; material changes follow the applicable proposal and decision process.

@@ -8,4 +8,4 @@ Human and AI-assisted contributions are welcome through the same review process.
 
 ## People and responsibilities
 
-The TSC oversees technical direction under the charter; maintainers lead technical preparation and development under applicable processes; the community can participate openly. [ODEP-0003](proposals/ODEP-0003.md) proposes an expanded membership and maintainer-led operating model. It is a draft, and its proposed rules and delegations are not yet adopted. The [public registry](tsc/members.yaml) distinguishes existing website participants from verified appointments and voting rights.
+The TSC oversees technical direction under the charter; maintainers lead technical preparation and development under applicable processes; the community can participate openly. [ODEP-0003](proposals/ODEP-0003.md) establishes an expanded membership and maintainer-led operating model accepted in [DEC-0002](decisions/DEC-0002.md), subject to the charter and applicable policies. The [public registry](tsc/members.yaml) distinguishes existing website participants from verified appointments and voting rights.

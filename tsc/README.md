@@ -29,4 +29,4 @@ The [May 2026 minutes](meetings/2026/tsc-2026-05-17.md) record specification mai
 
 ## Membership and the operating model
 
-The TSC oversees technical direction, maintainers lead technical preparation and development, and the open community contributes throughout. Existing website profiles are presented as public participants, with TSC appointment and voting rights unverified unless supported by a decision. [ODEP-0003](../proposals/ODEP-0003.md) proposes broader membership and maintainer-led governance; it remains a draft. [Explore membership and express interest](https://opendataproducts.org/governance/tsc/join/).
+The TSC oversees technical direction, maintainers lead technical preparation and development, and the open community contributes throughout. Existing website profiles are presented as public participants, with TSC appointment and voting rights unverified unless supported by a decision. [ODEP-0003](../proposals/ODEP-0003.md) establishes broader membership and maintainer-led governance, accepted in [DEC-0002](../decisions/DEC-0002.md). [Explore membership and express interest](https://opendataproducts.org/governance/tsc/join/).
