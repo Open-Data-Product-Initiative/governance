@@ -1,0 +1,61 @@
+import sys
+import tempfile
+import shutil
+import unittest
+from unittest.mock import patch
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+from roadmap import build_roadmap, render_roadmap
+import validate_governance
+
+
+def proposal(ident, kind, specs, status='accepted', decision='DEC-0002', **kwargs):
+    result = {'id': ident, 'title': 'Change <title>', 'type': kind, 'status': status,
+              'specifications': specs, 'decision': {'id': decision}}
+    result.update(kwargs)
+    return result
+
+class RoadmapTests(unittest.TestCase):
+    def setUp(self):
+        self.specs = [{'id':'ODPS','name':'Product specification'}, {'id':'ODPC','name':'Catalog'}]
+        self.decisions = [{'id':'DEC-0002','outcome':'accepted','relatedProposals':['ODEP-0002','ODEP-0003','ODEP-0004','ODEP-0005']}]
+
+    def test_version_targets_are_per_specification_and_approval_is_required(self):
+        proposals = [proposal('ODEP-0002','specification',['ODPS','ODPC'], targetReleases={'ODPS':'4.3','ODPC':'1.2'}),
+                     proposal('ODEP-0003','specification',['ODPS'], decision=None, targetRelease='9.0'),
+                     proposal('ODEP-0004','specification',['ODPS','ODPC'], targetRelease='5.0'),
+                     proposal('ODEP-0005','governance',['ODPS','ODPC'])]
+        data = build_roadmap(self.specs, proposals, self.decisions)
+        odps, odpc = data['specifications']
+        self.assertEqual(next(p['targetVersion'] for p in odps['proposals'] if p['id']=='ODEP-0002'), '4.3')
+        self.assertEqual(next(p['targetVersion'] for p in odpc['proposals'] if p['id']=='ODEP-0002'), '1.2')
+        self.assertIsNone(next(p['targetVersion'] for p in odpc['proposals'] if p['id']=='ODEP-0004'))
+        self.assertNotIn('ODEP-0003', [p['id'] for p in odps['proposals']])
+        self.assertEqual(data['crossCutting'][0]['id'], 'ODEP-0005')
+        page = render_roadmap(data)
+        self.assertIn('Target version: Not specified', page)
+        self.assertIn('&lt;title&gt;', page)
+
+    def test_target_must_match_an_affected_specification(self):
+        repo = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copytree(repo/'schemas', root/'schemas')
+            (root/'proposals').mkdir()
+            (root/'decisions').mkdir()
+            source = (repo/'proposals/ODEP-0001.md').read_text()
+            source = source.replace('targetRelease: null', 'targetRelease: null\ntargetReleases: {UNKNOWN: "1.0"}')
+            (root/'proposals/ODEP-0001.md').write_text(source)
+            shutil.copy(repo/'decisions/DEC-0001.md', root/'decisions/DEC-0001.md')
+            with patch.object(validate_governance, 'ROOT', root):
+                validate_governance.errors.clear()
+                issues = validate_governance.validate()
+                self.assertTrue(any('unlisted specification UNKNOWN' in issue for issue in issues))
+                validate_governance.errors.clear()
+
+    def test_missing_specification_is_visible(self):
+        p = proposal('ODEP-0002','specification',[])
+        data = build_roadmap(self.specs, [p], self.decisions)
+        self.assertEqual(data['unassigned'][0]['id'], 'ODEP-0002')
+
+if __name__ == '__main__': unittest.main()

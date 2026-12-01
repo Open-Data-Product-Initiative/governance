@@ -1,0 +1,7 @@
+[
+  {"id": "ODPS", "name": "Open Data Product Specification"},
+  {"id": "ODPC", "name": "Open Data Product Catalogs"},
+  {"id": "ODPG", "name": "Open Data Product Graphs"},
+  {"id": "ODPV", "name": "Open Data Product Vocabulary"},
+  {"id": "ODPR", "name": "Open Data Product Recipes"}
+]

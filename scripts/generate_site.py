@@ -9,6 +9,7 @@ from validate_governance import ROOT,parse,validate
 from proposal_index import proposal_index
 from decision_index import decision_index
 from meeting_index import meeting_index
+from roadmap import build_roadmap, render_roadmap
 
 out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
 shell=(ROOT/'assets/site-shell.html').read_text()
@@ -89,6 +90,8 @@ def record_page(path, rendered, kind):
                     ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
         if data.get('implementation', {}).get('owner'):
             metadata.append(('Implementation owner', data['implementation']['owner']['name']))
+        if data.get('targetReleases'):
+            metadata.append(('Target versions', ', '.join(k+' '+v for k,v in data['targetReleases'].items())))
         if data.get('targetRelease'):
             metadata.append(('Target release', data['targetRelease']))
         if data.get('reviewDeadline'):
@@ -120,9 +123,9 @@ def record_page(path, rendered, kind):
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or route in ('proposals/', 'decisions/', 'tsc/meetings/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
+    if not route or route in ('proposals/', 'decisions/', 'tsc/meetings/', 'roadmap/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/meetings/') else 'proposal.css')
+        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/meetings/', 'roadmap/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
@@ -144,6 +147,11 @@ for path,route in routes.items():
     if path=='decisions/README.md':
         records = [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]
         content = decision_index(records)
+    if path=='roadmap/README.md':
+        specs = json.loads((ROOT/'roadmap/specifications.json').read_text())
+        proposal_data = [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')]
+        decision_data = [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]
+        content = render_roadmap(build_roadmap(specs, proposal_data, decision_data))
     if path=='tsc/meetings/readme.md':
         content = meeting_index(ROOT)
     page(route,'Open Data Products Governance',content)
@@ -152,5 +160,5 @@ for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decis
     for p in sorted((ROOT/folder).glob(prefix+'*.md')):
         d,_=parse(p.read_text());d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
     (out/(kind+'.json')).write_text(json.dumps(records,indent=2,default=str)+'\n')
-(out/'roadmap.json').write_text(json.dumps({'status':'historical','source':'https://github.com/Open-Data-Product-Initiative/governance/blob/main/roadmap/odps-roadmap.md','currentCommitments':[]},indent=2)+'\n')
+(out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]),indent=2)+'\n')
 print('Generated',len(routes),'pages and three registries')

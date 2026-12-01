@@ -8,7 +8,8 @@ updated: '2026-12-01'
 lead: null  # Assign a named lead before submission.
 authors: []
 specifications: []
-targetRelease: null
+targetRelease: null  # Legacy single-specification target.
+targetReleases: {}  # For example: {ODPS: "4.3", ODPC: "1.2"}
 reviewDeadline: null
 discussion: null
 decision:
