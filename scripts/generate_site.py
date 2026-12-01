@@ -8,6 +8,7 @@ import markdown
 from validate_governance import ROOT,parse,validate
 from proposal_index import proposal_index
 from decision_index import decision_index
+from meeting_index import meeting_index
 
 out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
 shell=(ROOT/'assets/site-shell.html').read_text()
@@ -119,9 +120,9 @@ def record_page(path, rendered, kind):
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or route in ('proposals/', 'decisions/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
+    if not route or route in ('proposals/', 'decisions/', 'tsc/meetings/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/') else 'proposal.css')
+        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/meetings/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
@@ -144,7 +145,7 @@ for path,route in routes.items():
         records = [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]
         content = decision_index(records)
     if path=='tsc/meetings/readme.md':
-        content+='<ul>'+''.join(f'<li><a href="{base}{p.relative_to(ROOT).as_posix()}">{html.escape(p.stem)}</a></li>' for p in sorted((ROOT/'tsc/meetings').glob('20*/*.md'),reverse=True))+'</ul>'
+        content = meeting_index(ROOT)
     page(route,'Open Data Products Governance',content)
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
