@@ -14,6 +14,16 @@ class GovernanceTests(unittest.TestCase):
         data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text()); data['status']='accepted'
         schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
         self.assertTrue(list(Draft202012Validator(schema,format_checker=FormatChecker()).iter_errors(data)))
+    def test_submitted_proposal_requires_named_lead(self):
+        data,_=parse((ROOT/'proposals/ODEP-0001.md').read_text())
+        schema=json.loads((ROOT/'schemas/proposal.schema.json').read_text())
+        validator=Draft202012Validator(schema,format_checker=FormatChecker())
+        self.assertFalse(list(validator.iter_errors(data)))
+        data['status']='proposed'
+        self.assertTrue(list(validator.iter_errors(data)))
+        data['lead']={'name':'Proposal Lead'}
+        data['implementation']['owner']={'name':'Implementation Owner'}
+        self.assertFalse(list(validator.iter_errors(data)))
     def test_draft_cannot_jump_to_accepted(self):
         self.assertNotIn('accepted',TRANSITIONS['draft'])
         self.assertIn('accepted',TRANSITIONS['community-review'])
