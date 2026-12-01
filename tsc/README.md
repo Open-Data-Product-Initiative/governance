@@ -19,7 +19,7 @@ The enhancement process is recorded in [ODEP-0001](../proposals/ODEP-0001.md) an
 
 ## Meetings and participation
 
-A current meeting schedule and verified voting-member list are not available in this repository. [Contact the TSC through a GitHub issue](https://github.com/Open-Data-Product-Initiative/governance/issues) to participate or request details.
+A verified voting-member list is not available in this repository. See the [meetings page](meetings/readme.md) for the next meeting, or [contact the TSC through a GitHub issue](https://github.com/Open-Data-Product-Initiative/governance/issues) to participate or request details.
 
 ## Historical records
 
