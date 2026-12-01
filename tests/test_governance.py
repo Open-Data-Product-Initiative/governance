@@ -20,6 +20,7 @@ class GovernanceTests(unittest.TestCase):
         validator=Draft202012Validator(schema,format_checker=FormatChecker())
         self.assertFalse(list(validator.iter_errors(data)))
         data['status']='proposed'
+        data['lead']=None
         self.assertTrue(list(validator.iter_errors(data)))
         data['lead']={'name':'Proposal Lead'}
         data['implementation']['owner']={'name':'Implementation Owner'}
