@@ -1,8 +1,8 @@
 # Roadmap
 
-The public roadmap is generated from proposal metadata and linked decision records. Each specification section shows drafts and other proposals under consideration separately from accepted, implemented or released specification and interoperability proposals. Each entry shows its status and intended target version; missing targets are shown as not specified. Accepted work is shown only with a linked accepted decision. Rejected, withdrawn and superseded proposals are excluded. Governance, process and tooling proposals appear separately.
+The public roadmap is generated from proposal metadata and linked decision records. Specifications and products such as the Open Data Products SDK each have a section. Each section distinguishes drafts and other proposals under consideration from accepted, implemented or released work. Each entry shows its status and intended target version; missing targets are shown as not specified. Accepted work is shown only with a linked accepted decision. Rejected, withdrawn and superseded proposals are excluded. Other governance, process and tooling proposals appear separately.
 
-Edit the proposal's `specifications` and per-specification `targetReleases` fields to update the roadmap; no separate roadmap entries are maintained. A target is a plan, not a release commitment. The specification family catalog is listed in [specifications.json](specifications.json).
+Edit the proposal's `specifications`, `products` and `targetReleases` fields to update the roadmap; for example, `products: [SDK]` and `targetReleases: {SDK: "1.0"}`. No separate roadmap entries are maintained. A target is a plan, not a release commitment. Available sections are listed in [specifications.json](specifications.json) and [products.json](products.json).
 
 The [historical ODPS roadmap](odps-roadmap.md) records 2024 plans and is not evidence of current release commitments.
 

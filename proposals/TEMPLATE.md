@@ -6,7 +6,8 @@ status: draft
 lead: null  # Name the lead before submission: {name: Full Name}
 collaborators: []  # Optional: [{name: Full Name}]
 specifications: []  # For example: [ODPS]
-targetReleases: {}  # Optional: {ODPS: "4.3"}
+products: []  # Optional: [SDK]
+targetReleases: {}  # Optional: {ODPS: "4.3", SDK: "1.0"}
 ---
 
 # Short proposal title

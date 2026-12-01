@@ -92,6 +92,8 @@ def record_page(path, rendered, kind):
         metadata = [('Proposal lead', data['lead']['name'] if data.get('lead') else 'Not assigned'),
                     ('Type', data['type'].replace('-', ' ').title()),
                     ('Created', data['created'] or 'Not yet recorded'), ('Updated', data['updated'] or 'Not yet recorded'), ('Specifications', specs)]
+        if data.get('products'):
+            metadata.append(('Products', ', '.join(data['products'])))
         if data.get('implementation', {}).get('owner'):
             metadata.append(('Implementation owner', data['implementation']['owner']['name']))
         if data.get('targetReleases'):
@@ -172,7 +174,7 @@ for path,route in routes.items():
         specs = json.loads((ROOT/'roadmap/specifications.json').read_text())
         proposal_data = [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')]
         decision_data = [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]
-        content = render_roadmap(build_roadmap(specs, proposal_data, decision_data))
+        content = render_roadmap(build_roadmap(specs, proposal_data, decision_data, json.loads((ROOT/'roadmap/products.json').read_text())))
     if path=='tsc/meetings/readme.md':
         content = meeting_index(ROOT)
     page(route,'Open Data Products Governance',content)
@@ -183,5 +185,5 @@ for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decis
     for p in sorted((ROOT/folder).glob(prefix+'*.md')):
         d=proposal_record(p, ROOT) if kind == 'proposals' else parse(p.read_text())[0];d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
     (out/(kind+'.json')).write_text(json.dumps(records,indent=2,default=str)+'\n')
-(out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]),indent=2)+'\n')
+(out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')], json.loads((ROOT/'roadmap/products.json').read_text())),indent=2)+'\n')
 print('Generated',len(routes) + 1,'pages and four registries')

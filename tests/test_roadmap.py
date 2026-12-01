@@ -50,7 +50,7 @@ class RoadmapTests(unittest.TestCase):
             with patch.object(validate_governance, 'ROOT', root):
                 validate_governance.errors.clear()
                 issues = validate_governance.validate()
-                self.assertTrue(any('unlisted specification UNKNOWN' in issue for issue in issues))
+                self.assertTrue(any('unlisted specification or product UNKNOWN' in issue for issue in issues))
                 validate_governance.errors.clear()
 
     def test_drafts_are_visible_without_being_presented_as_accepted(self):
@@ -74,5 +74,24 @@ class RoadmapTests(unittest.TestCase):
         p = proposal('ODEP-0002','specification',[])
         data = build_roadmap(self.specs, [p], self.decisions)
         self.assertEqual(data['unassigned'][0]['id'], 'ODEP-0002')
+
+    def test_sdk_roadmap_uses_product_target_and_proposal_status(self):
+        products = [{'id':'SDK', 'name':'Open Data Products SDK'}]
+        draft = proposal('ODEP-0004', 'tooling', ['ODPS'], status='draft', decision=None,
+                         products=['SDK'], targetReleases={'SDK':'1.0'})
+        data = build_roadmap(self.specs, [draft], [], products)
+        sdk = data['products'][0]
+        self.assertEqual(sdk['proposals'][0]['targetVersion'], '1.0')
+        self.assertEqual(sdk['proposals'][0]['approval'], 'under-consideration')
+        self.assertEqual(data['specifications'][0]['proposals'], [])
+        self.assertEqual(data['crossCutting'], [])
+        page = render_roadmap(data)
+        self.assertIn('Open Data Products SDK', page)
+        self.assertIn('Draft · Not approved', page)
+        self.assertIn('Target version: 1.0', page)
+        draft['status'] = 'accepted'; draft['decision'] = {'id':'DEC-0002'}
+        approved = build_roadmap(self.specs, [draft], self.decisions, products)
+        self.assertEqual(approved['products'][0]['proposals'][0]['approval'], 'accepted')
+        self.assertEqual(build_roadmap(self.specs, [draft], [], products)['products'][0]['proposals'], [])
 
 if __name__ == '__main__': unittest.main()

@@ -4,8 +4,9 @@ from html import escape
 SITE = 'https://opendataproducts.org/governance/'
 
 
-def build_roadmap(specifications, proposals, decisions):
+def build_roadmap(specifications, proposals, decisions, products=()):
     specs = {item['id']: {'id': item['id'], 'name': item['name'], 'proposals': []} for item in specifications}
+    product_map = {item['id']: {'id': item['id'], 'name': item['name'], 'proposals': []} for item in products}
     decisions_by_id = {item['id']: item for item in decisions}
     cross_cutting, unassigned = [], []
     for proposal in proposals:
@@ -18,26 +19,35 @@ def build_roadmap(specifications, proposals, decisions):
         else:
             continue
         names = proposal.get('specifications', [])
+        product_names = proposal.get('products', [])
         targets = proposal.get('targetReleases') or {}
         legacy_target = proposal.get('targetRelease')
         entry = {'id': proposal['id'], 'title': proposal['title'], 'type': proposal['type'],
-                 'status': proposal['status'], 'specifications': names, 'targetReleases': targets,
+                 'status': proposal['status'], 'specifications': names, 'products': product_names, 'targetReleases': targets,
                  'targetRelease': legacy_target, 'decision': decision['id'] if decision else None, 'approval': approval,
                  'url': SITE + 'proposals/' + proposal['id'] + '/'}
         # Process, governance and tooling items may affect several specifications without being a versioned specification change.
-        if proposal['type'] not in ('specification', 'interoperability'):
+        for ident in product_names:
+            if ident not in product_map:
+                product_map[ident] = {'id': ident, 'name': ident, 'proposals': []}
+            product_map[ident]['proposals'].append({**entry, 'targetVersion': targets.get(ident)})
+        if proposal['type'] not in ('specification', 'interoperability') and not product_names:
             cross_cutting.append(entry)
+        elif proposal['type'] not in ('specification', 'interoperability'):
+            continue
         elif not names:
             unassigned.append(entry)
         else:
             for ident in names:
                 if ident not in specs:
                     specs[ident] = {'id': ident, 'name': ident, 'proposals': []}
-                target = targets.get(ident) or (legacy_target if len(names) == 1 else None)
+                target = targets.get(ident) or (legacy_target if len(names) == 1 and not product_names else None)
                 specs[ident]['proposals'].append({**entry, 'targetVersion': target})
     for spec in specs.values():
         spec['proposals'].sort(key=lambda entry: entry['id'], reverse=True)
-    return {'specifications': list(specs.values()), 'crossCutting': sorted(cross_cutting, key=lambda p:p['id'], reverse=True),
+    for product in product_map.values():
+        product['proposals'].sort(key=lambda entry: entry['id'], reverse=True)
+    return {'specifications': list(specs.values()), 'products': list(product_map.values()), 'crossCutting': sorted(cross_cutting, key=lambda p:p['id'], reverse=True),
             'unassigned': sorted(unassigned, key=lambda p:p['id'], reverse=True),
             'historicalRoadmap': 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/roadmap/odps-roadmap.md'}
 
@@ -66,8 +76,7 @@ def render_roadmap(data):
         return (f'<li><a class="index-row" href="/governance/proposals/{ident}/"><span class="index-row-main">'
                 f'<span class="index-id">{ident}</span><span class="index-row-title">{title}</span></span>'
                 f'<span class="index-row-meta">{"".join(f"<span>{part}</span>" for part in parts)}</span></a></li>')
-    sections = []
-    for spec in data['specifications']:
+    def section(spec, description, kind):
         accepted = [p for p in spec['proposals'] if p['approval'] == 'accepted']
         pending = [p for p in spec['proposals'] if p['approval'] == 'under-consideration']
         body = ''
@@ -75,10 +84,12 @@ def render_roadmap(data):
             if items:
                 body += '<h3 class="roadmap-group-label">'+label+'</h3><ul class="index-list">'+''.join(entry(p, spec['id']) for p in items)+'</ul>'
         if not body:
-            body = '<p class="index-empty">No proposals are recorded for this specification yet.</p>'
-        sections.append(f'<section class="index-section roadmap-spec" id="spec-{escape(spec["id"], quote=True)}"><div class="index-section-heading">'
+            body = '<p class="index-empty">No proposals are recorded for this ' + ('product' if kind == 'product' else 'specification') + ' yet.</p>'
+        return (f'<section class="index-section roadmap-spec" id="{kind}-{escape(spec["id"], quote=True)}"><div class="index-section-heading">'
                         f'<span class="roadmap-spec-id">{escape(spec["id"])}</span><h2>{escape(spec["name"])}</h2>'
-                        '<p>Specification and interoperability proposals</p></div>'+body+'</section>')
+                        f'<p>{description}</p></div>'+body+'</section>')
+    sections = [section(spec, 'Specification and interoperability proposals', 'spec') for spec in data['specifications']]
+    product_sections = [section(product, 'Product and tooling proposals', 'product') for product in data.get('products', [])]
     def other_section(title, description, items):
         if not items: return ''
         return (f'<section class="index-section"><div class="index-section-heading"><h2>{title}</h2><p>{description}</p></div>'
@@ -86,6 +97,6 @@ def render_roadmap(data):
     other = other_section('Cross-family and governance', 'Governance, process and tooling proposals across the family.', data['crossCutting'])
     other += other_section('Specification not assigned', 'Specification proposals that need a specification target.', data['unassigned'])
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>Roadmap</span></nav>
-<header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Specification roadmap</h1><p>Explore proposed and accepted changes across the standards family and their intended release versions.</p></header>
+<header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Roadmap</h1><p>Explore proposed and accepted changes to the standards family and its products, including their intended release versions.</p></header>
 <div class="index-callout"><strong>Generated from proposals</strong><span>Drafts and proposals under review are not approved. Targets are plans, not release commitments; missing versions are shown as not specified.</span></div>
-<div class="roadmap-grid">''' + ''.join(sections) + '</div>' + other + '</div></main>')
+<div class="roadmap-grid">''' + ''.join(sections) + ''.join(product_sections) + '</div>' + other + '</div></main>')
