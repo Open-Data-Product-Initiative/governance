@@ -155,6 +155,7 @@ for path,route in routes.items():
         content=record_page(path, content, 'decision')
     if path=='tsc/README.md':
         content=overview_page(content, 'TSC')
+        content=content.replace('</header>', '<div class="join-actions"><a class="membership-button" href="/governance/tsc/role/">What being a TSC member means</a><a href="/governance/tsc/join/">Join the TSC →</a></div></header>', 1)
         marker = '<section class="overview-section">'
         first = content.index(marker)
         second = content.index(marker, first + len(marker))
