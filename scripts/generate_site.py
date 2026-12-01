@@ -124,12 +124,19 @@ def record_page(path, rendered, kind):
             f'<nav aria-label="{kind.title()} sections"><ol>{nav}</ol></nav></details>'
             f'<article class="proposal-article">{body}</article></div></div></div></main>')
 
+def overview_page(rendered, label):
+    heading, rest = rendered.split('</h1>', 1)
+    introduction, *sections = re.split(r'(?=<h2(?:\s|>))', rest)
+    blocks = ''.join(f'<section class="overview-section">{section}</section>' for section in sections)
+    return ('''<main class="index-page overview-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>''' + html.escape(label) + '''</span></nav>
+<header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p>''' + heading + '</h1>' + introduction + '</header>' + blocks + '</div></main>')
+
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or route in ('proposals/', 'decisions/', 'tsc/meetings/', 'roadmap/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
+    if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
-        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/meetings/', 'roadmap/') else 'proposal.css')
+        style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
@@ -142,6 +149,10 @@ for path,route in routes.items():
         content=record_page(path, content, 'proposal')
     if re.fullmatch(r'decisions/DEC-[0-9]+\.md', path):
         content=record_page(path, content, 'decision')
+    if path=='tsc/README.md':
+        content=overview_page(content, 'TSC')
+    if path=='policies/README.md':
+        content=overview_page(content, 'Policies')
     if path=='proposals/README.md':
         proposals = [proposal_record(p, ROOT) for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
         decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]

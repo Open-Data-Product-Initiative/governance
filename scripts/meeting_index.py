@@ -1,13 +1,47 @@
 """Present historical meeting records grouped by year without altering them."""
+import json
 import re
+from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 
 
-def meeting_index(root):
+def next_meeting(root, now=None):
+    path = root / 'tsc/meetings/next-meeting.json'
+    data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
+    event = data['nextMeeting']
+    if event is not None:
+        start = datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00'))
+        if start.utcoffset() is None:
+            raise ValueError('next meeting startsAt must include a time zone offset')
+        end = datetime.fromisoformat(event['endsAt'].replace('Z', '+00:00')) if event.get('endsAt') else start.replace(hour=23, minute=59, second=59)
+        if end.utcoffset() is None or end < start:
+            raise ValueError('next meeting endsAt must include an offset and follow startsAt')
+        if (now or datetime.now(timezone.utc)) <= end:
+            date = escape(start.strftime('%d %B %Y, %H:%M'))
+            offset = start.strftime('%z')
+            date += f' (UTC{offset[:3]}:{offset[3:]})'
+            details = escape(event.get('details', 'Participation details will be announced.'))
+            links = []
+            for field, label in [('agendaUrl', 'View agenda'), ('joinUrl', 'Join meeting')]:
+                if event.get(field):
+                    url = event[field]
+                    parsed = urlsplit(url)
+                    if parsed.scheme != 'https' or not parsed.netloc:
+                        raise ValueError(f'{field} must be an HTTPS URL')
+                    links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
+            actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
+            return (f'<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
+                    f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
+                    f'<p>{details}</p>{actions}</section>')
+    return ('''<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>
+<h2>Next meeting to be announced</h2><p>A date has not been published yet. <a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC</a> for details or to participate.</p></section>''')
+
+
+def meeting_index(root, now=None):
     root = Path(root)
     meetings = {}
     for path in (root / 'tsc/meetings').glob('20*/*.md'):
@@ -31,4 +65,4 @@ def meeting_index(root):
     content = ''.join(sections) if sections else '<section class="index-section"><p class="index-empty">No meeting records have been published yet.</p></section>'
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><a href="/governance/tsc/">TSC</a><span aria-hidden="true">/</span><span>Meetings</span></nav>
 <header class="index-header"><p class="index-eyebrow">TECHNICAL STEERING COMMITTEE</p><h1>TSC meetings</h1><p>Explore meeting records and follow the discussions and decisions that shaped the project.</p></header>
-<div class="index-callout"><strong>Meeting schedule</strong><span>A current schedule has not yet been verified. <a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC</a> to request details.</span></div>''' + content + '</div></main>')
+''' + next_meeting(root, now) + content + '</div></main>')

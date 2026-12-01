@@ -1,11 +1,28 @@
 # Technical Steering Committee
 
-The [Technical Charter](../CHARTER.md), sections 2–3, gives the TSC technical oversight and sets membership, decision and quorum rules. Meetings are intended to be public. It allows the TSC to elect a chair to preside over meetings and serve, or designate another member, as LF AI & Data contact. The charter does not specify a fixed election schedule.
+The Technical Steering Committee (TSC) provides technical oversight for the Open Data Products project. Explore its responsibilities, meeting records and ways to take part.
 
-The [June 2024 minutes](meetings/2024/tsc-2024-06-13.md) record quarterly meetings, chair responsibilities, and release practices as historical decisions. They also record a membership description and a 50% support rule for a particular addition; these do not override the charter's voting membership and voting rules. Confirm their current applicability with the TSC. The [maintainer guide](../maintenance/guide.md) describes ODPS development and release practices. The [May 2026 minutes](meetings/2026/tsc-2026-05-17.md) record specification maintainer assignments.
+## Explore the TSC
 
 - [Membership and assignments](MEMBERS.md)
+  Learn about membership and recorded maintainer assignments.
 - [Meeting records](meetings/readme.md)
-- [Elections](elections/README.md)
+  Browse minutes and historical decisions by year.
+- [Elections and appointments](elections/README.md)
+  Learn how the chair is elected and find historical appointments.
 
-A current meeting schedule and verified voting-member list are not available in this repository. Contact the TSC via a GitHub issue to participate or request details. The enhancement process is recorded in [ODEP-0001](../proposals/ODEP-0001.md) and [DEC-0001](../decisions/DEC-0001.md); formal authority across the wider family requires confirmation.
+## Role and authority
+
+The [Technical Charter](../CHARTER.md), sections 2–3, sets out the TSC's technical oversight, membership, decision and quorum rules. Meetings are intended to be public. The TSC may elect a chair to preside over meetings and serve as the LF AI & Data contact, or designate another member as contact. The charter does not specify a fixed election schedule.
+
+The enhancement process is recorded in [ODEP-0001](../proposals/ODEP-0001.md) and [DEC-0001](../decisions/DEC-0001.md). Formal authority across the wider specification family requires confirmation.
+
+## Meetings and participation
+
+A verified voting-member list is not available in this repository. See the [meetings page](meetings/readme.md) for the next meeting, or [contact the TSC through a GitHub issue](https://github.com/Open-Data-Product-Initiative/governance/issues) to participate or request details.
+
+## Historical records
+
+The [June 2024 minutes](meetings/2024/tsc-2024-06-13.md) record quarterly meetings, chair responsibilities and release practices as historical decisions. They also record a membership description and a 50% support rule for a particular addition. These do not override the charter's voting membership and voting rules; confirm their current applicability with the TSC.
+
+The [May 2026 minutes](meetings/2026/tsc-2026-05-17.md) record specification maintainer assignments. The [maintainer guide](../maintenance/guide.md) describes ODPS development and release practices.
