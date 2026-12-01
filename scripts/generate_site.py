@@ -53,7 +53,7 @@ def landing():
         decision_html = '<div class="gov-empty"><p>No structured decision records have been published yet.</p><a href="/governance/tsc/meetings/">Explore historical meeting minutes</a></div>'
     return template.replace('{{LATEST_PROPOSALS}}', proposal_html).replace('{{LATEST_DECISIONS}}', decision_html)
 
-class ProposalHeadings(HTMLParser):
+class DocumentHeadings(HTMLParser):
     def __init__(self):
         super().__init__()
         self.headings = []
@@ -69,45 +69,56 @@ class ProposalHeadings(HTMLParser):
             self.headings.append(self.current)
             self.current = None
 
-def proposal_page(path, rendered):
+def record_page(path, rendered, kind):
     data, _ = parse((ROOT / path).read_text())
     # Front matter supplies the page heading; preserve the remaining Markdown body.
     body = re.sub(r'^<h1(?: [^>]*)?>.*?</h1>\s*', '', rendered, count=1, flags=re.S)
-    parser = ProposalHeadings()
+    parser = DocumentHeadings()
     parser.feed(body)
-    nav = ''.join(f'<li><a href="#{html.escape(anchor, quote=True)}">{html.escape(label)}</a></li>'
-                  for anchor, label in parser.headings if anchor)
     esc = html.escape
-    specs = ', '.join(data['specifications']) if data['specifications'] else 'Not specified'
-    metadata = [('Proposal lead', data['lead']['name'] if data.get('lead') else 'Not assigned'),
-                ('Type', data['type'].replace('-', ' ').title()),
-                ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
-    if data.get('implementation', {}).get('owner'):
-        metadata.append(('Implementation owner', data['implementation']['owner']['name']))
-    if data.get('targetRelease'):
-        metadata.append(('Target release', data['targetRelease']))
-    if data.get('reviewDeadline'):
-        metadata.append(('Review deadline', data['reviewDeadline']))
-    if data.get('authors'):
-        metadata.append(('Authors', ', '.join(author['name'] for author in data['authors'])))
-    meta = ''.join(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>' for label, value in metadata)
+    nav = ''.join(f'<li><a href="#{esc(anchor, quote=True)}">{esc(label)}</a></li>'
+                  for anchor, label in parser.headings if anchor)
+    if kind == 'proposal':
+        group, label = 'proposals', 'Proposals'
+        badge = data['status'].replace('-', ' ').title()
+        specs = ', '.join(data['specifications']) if data['specifications'] else 'Not specified'
+        metadata = [('Proposal lead', data['lead']['name'] if data.get('lead') else 'Not assigned'),
+                    ('Type', data['type'].replace('-', ' ').title()),
+                    ('Created', data['created']), ('Updated', data['updated']), ('Specifications', specs)]
+        if data.get('implementation', {}).get('owner'):
+            metadata.append(('Implementation owner', data['implementation']['owner']['name']))
+        if data.get('targetRelease'):
+            metadata.append(('Target release', data['targetRelease']))
+        if data.get('reviewDeadline'):
+            metadata.append(('Review deadline', data['reviewDeadline']))
+        if data.get('authors'):
+            metadata.append(('Authors', ', '.join(author['name'] for author in data['authors'])))
+        related = ''
+    else:
+        group, label = 'decisions', 'Decisions'
+        badge = data['outcome'].replace('-', ' ').title()
+        metadata = [('Decision date', data['date']), ('Authority', data['authority'])]
+        links = ', '.join(f'<a href="/governance/proposals/{esc(ident, quote=True)}/">{esc(ident)}</a>'
+                          for ident in data['relatedProposals'])
+        related = f'<div><dt>Related proposals</dt><dd>{links}</dd></div>' if links else ''
+    meta = ''.join(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>' for label, value in metadata) + related
     return (f'<main class="proposal-page"><div class="proposal-wrap">'
             f'<nav class="proposal-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a>'
-            f'<span aria-hidden="true">/</span><a href="/governance/proposals/">Proposals</a>'
+            f'<span aria-hidden="true">/</span><a href="/governance/{group}/">{label}</a>'
             f'<span aria-hidden="true">/</span><span>{esc(data["id"])}</span></nav>'
             f'<header class="proposal-header"><div class="proposal-labels"><span class="proposal-id">{esc(data["id"])}</span>'
-            f'<span class="proposal-status">{esc(data["status"].replace("-", " ").title())}</span></div>'
+            f'<span class="proposal-status">{esc(badge)}</span></div>'
             f'<h1>{esc(data["title"])}</h1><dl class="proposal-metadata">{meta}</dl></header>'
-            f'<div class="proposal-layout"><aside class="proposal-sidebar"><nav aria-label="Proposal sections">'
+            f'<div class="proposal-layout"><aside class="proposal-sidebar"><nav aria-label="{kind.title()} sections">'
             f'<h2>On this page</h2><ol>{nav}</ol></nav></aside>'
             f'<div class="proposal-content"><details class="proposal-mobile-nav"><summary>On this page</summary>'
-            f'<nav aria-label="Proposal sections"><ol>{nav}</ol></nav></details>'
+            f'<nav aria-label="{kind.title()} sections"><ol>{nav}</ol></nav></details>'
             f'<article class="proposal-article">{body}</article></div></div></div></main>')
 
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
-    if not route or route == 'proposals/' or re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
+    if not route or route == 'proposals/' or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route == 'proposals/' else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n</head>')
@@ -119,7 +130,9 @@ for path,route in routes.items():
     if path=='README.md':
         content=landing()
     if re.fullmatch(r'proposals/ODEP-[0-9]+\.md', path):
-        content=proposal_page(path, content)
+        content=record_page(path, content, 'proposal')
+    if re.fullmatch(r'decisions/DEC-[0-9]+\.md', path):
+        content=record_page(path, content, 'decision')
     if path=='proposals/README.md':
         proposals = [parse(p.read_text())[0] for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
         decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]
