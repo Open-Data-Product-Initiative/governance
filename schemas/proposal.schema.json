@@ -249,7 +249,7 @@
       ]
     },
     "targetReleases": {
-      "description": "Intended release version per specification; targets are plans, not releases.",
+      "description": "Intended version per affected specification or product; targets are plans, not releases.",
       "type": "object",
       "propertyNames": {
         "type": "string",
@@ -284,6 +284,16 @@
         "additionalProperties": false
       },
       "uniqueItems": true
+    },
+    "products": {
+      "description": "Non-specification products affected by the proposal, such as SDK.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": ".*\\S.*"
+      }
     }
   },
   "allOf": [
