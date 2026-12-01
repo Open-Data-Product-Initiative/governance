@@ -31,5 +31,18 @@ class ProposalPageTests(unittest.TestCase):
         self.assertTrue(set(parser.targets).issubset(parser.ids))
         self.assertEqual(page.count('>Open Data Products Governance and Enhancement Proposal Process</h1>'), 1)
 
+    def test_decision_uses_same_layout_and_links_related_proposal(self):
+        subprocess.run([sys.executable, 'scripts/generate_site.py'], cwd=ROOT, check=True, capture_output=True)
+        page = (ROOT / '_site/decisions/DEC-0001/index.html').read_text()
+        parser = PageIndex()
+        parser.feed(page)
+        self.assertIn('proposal-status">Accepted<', page)
+        self.assertIn('Decision date</dt><dd>2026-12-01', page)
+        self.assertIn('Technical Steering Committee consensus', page)
+        self.assertIn('/governance/proposals/ODEP-0001/', page)
+        self.assertIn('rationale', parser.targets)
+        self.assertTrue(set(parser.targets).issubset(parser.ids))
+        self.assertIn('no previous public record of the discussion was provided.', page)
+
 if __name__ == '__main__':
     unittest.main()
