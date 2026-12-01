@@ -31,7 +31,9 @@ class RoadmapTests(unittest.TestCase):
         self.assertEqual(next(p['targetVersion'] for p in odpc['proposals'] if p['id']=='ODEP-0002'), '1.2')
         self.assertIsNone(next(p['targetVersion'] for p in odpc['proposals'] if p['id']=='ODEP-0004'))
         self.assertNotIn('ODEP-0003', [p['id'] for p in odps['proposals']])
-        self.assertEqual(data['crossCutting'][0]['id'], 'ODEP-0005')
+        self.assertEqual(data['crossCutting'], [])
+        self.assertNotIn('ODEP-0005', str(data))
+        self.assertNotIn('Cross-family and governance', render_roadmap(data))
         page = render_roadmap(data)
         self.assertIn('Target version: Not specified', page)
         self.assertIn('&lt;title&gt;', page)
@@ -69,6 +71,13 @@ class RoadmapTests(unittest.TestCase):
         self.assertIn('Draft · Not approved', page)
         self.assertIn('Target version: 4.3', page)
         self.assertIn('Approved changes', page)
+
+    def test_governance_and_process_are_excluded_even_with_product_targets(self):
+        products = [{'id': 'SDK', 'name': 'Open Data Products SDK'}]
+        proposals = [proposal('ODEP-0005', kind, ['ODPS'], products=['SDK']) for kind in ('governance', 'process', 'informational')]
+        data = build_roadmap(self.specs, proposals, self.decisions, products)
+        self.assertEqual(data['products'][0]['proposals'], [])
+        self.assertNotIn('ODEP-0005', str(data))
 
     def test_missing_specification_is_visible(self):
         p = proposal('ODEP-0002','specification',[])

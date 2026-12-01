@@ -8,8 +8,11 @@ def build_roadmap(specifications, proposals, decisions, products=()):
     specs = {item['id']: {'id': item['id'], 'name': item['name'], 'proposals': []} for item in specifications}
     product_map = {item['id']: {'id': item['id'], 'name': item['name'], 'proposals': []} for item in products}
     decisions_by_id = {item['id']: item for item in decisions}
-    cross_cutting, unassigned = [], []
+    unassigned = []
     for proposal in proposals:
+        # Governance and process decisions belong in the governance records, not release plans.
+        if proposal['type'] in ('governance', 'process', 'informational'):
+            continue
         decision = decisions_by_id.get((proposal.get('decision') or {}).get('id'))
         status = proposal['status']
         if status in ('draft', 'proposed', 'community-review', 'deferred'):
@@ -26,14 +29,12 @@ def build_roadmap(specifications, proposals, decisions, products=()):
                  'status': proposal['status'], 'specifications': names, 'products': product_names, 'targetReleases': targets,
                  'targetRelease': legacy_target, 'decision': decision['id'] if decision else None, 'approval': approval,
                  'url': SITE + 'proposals/' + proposal['id'] + '/'}
-        # Process, governance and tooling items may affect several specifications without being a versioned specification change.
+        # Tooling changes appear under the products they target.
         for ident in product_names:
             if ident not in product_map:
                 product_map[ident] = {'id': ident, 'name': ident, 'proposals': []}
             product_map[ident]['proposals'].append({**entry, 'targetVersion': targets.get(ident)})
-        if proposal['type'] not in ('specification', 'interoperability') and not product_names:
-            cross_cutting.append(entry)
-        elif proposal['type'] not in ('specification', 'interoperability'):
+        if proposal['type'] not in ('specification', 'interoperability'):
             continue
         elif not names:
             unassigned.append(entry)
@@ -47,7 +48,7 @@ def build_roadmap(specifications, proposals, decisions, products=()):
         spec['proposals'].sort(key=lambda entry: entry['id'], reverse=True)
     for product in product_map.values():
         product['proposals'].sort(key=lambda entry: entry['id'], reverse=True)
-    return {'specifications': list(specs.values()), 'products': list(product_map.values()), 'crossCutting': sorted(cross_cutting, key=lambda p:p['id'], reverse=True),
+    return {'specifications': list(specs.values()), 'products': list(product_map.values()), 'crossCutting': [],
             'unassigned': sorted(unassigned, key=lambda p:p['id'], reverse=True),
             'historicalRoadmap': 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/roadmap/odps-roadmap.md'}
 
@@ -94,8 +95,7 @@ def render_roadmap(data):
         if not items: return ''
         return (f'<section class="index-section"><div class="index-section-heading"><h2>{title}</h2><p>{description}</p></div>'
                 + '<ul class="index-list">'+''.join(entry(item) for item in items)+'</ul></section>')
-    other = other_section('Cross-family and governance', 'Governance, process and tooling proposals across the family.', data['crossCutting'])
-    other += other_section('Specification not assigned', 'Specification proposals that need a specification target.', data['unassigned'])
+    other = other_section('Specification not assigned', 'Specification proposals that need a specification target.', data['unassigned'])
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>Roadmap</span></nav>
 <header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Roadmap</h1><p>Explore proposed and accepted changes to the standards family and its products, including their intended release versions.</p></header>
 <div class="index-callout"><strong>Generated from proposals</strong><span>Drafts and proposals under review are not approved. Targets are plans, not release commitments; missing versions are shown as not specified.</span></div>
