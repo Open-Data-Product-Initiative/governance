@@ -10,16 +10,7 @@
     "created",
     "updated",
     "lead",
-    "authors",
-    "specifications",
-    "targetRelease",
-    "reviewDeadline",
-    "discussion",
-    "decision",
-    "supersedes",
-    "supersededBy",
-    "relatedProposals",
-    "implementation"
+    "specifications"
   ],
   "properties": {
     "id": {
@@ -328,7 +319,10 @@
               }
             }
           }
-        }
+        },
+        "required": [
+          "decision"
+        ]
       }
     },
     {
