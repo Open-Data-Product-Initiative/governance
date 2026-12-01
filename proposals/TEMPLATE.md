@@ -7,6 +7,7 @@ created: '2026-12-01'
 updated: '2026-12-01'
 lead: null  # Assign a named lead before submission.
 authors: []
+collaborators: []  # Optional: list people by name, with GitHub handle if known.
 specifications: []
 targetRelease: null  # Legacy single-specification target.
 targetReleases: {}  # For example: {ODPS: "4.3", ODPC: "1.2"}
