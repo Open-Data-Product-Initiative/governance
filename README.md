@@ -4,7 +4,7 @@ This repository collects governance information for the Open Data Products speci
 
 ## Technical Steering Committee
 
-The charter assigns technical oversight to the TSC. See its [mandate and meetings](tsc/README.md), [membership information](tsc/MEMBERS.md), [historical minutes](tsc/meetings/readme.md), [elections](tsc/elections/README.md) and [Technical Charter](CHARTER.md). The current voting roster is recorded in the membership registry; the meeting schedule needs confirmation.
+The charter assigns technical oversight to the TSC. See its [mandate and meetings](tsc/README.md), [membership information](tsc/MEMBERS.md), [historical minutes](tsc/meetings/readme.md), [elections](tsc/elections/README.md) and [Technical Charter](CHARTER.md). The current voting roster is recorded in the membership registry; see the meetings page for the next meeting.
 
 ## Enhancement proposals
 

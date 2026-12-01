@@ -33,6 +33,8 @@ def next_meeting(root, now=None):
                     if parsed.scheme != 'https' or not parsed.netloc:
                         raise ValueError(f'{field} must be an HTTPS URL')
                     links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
+            if not event.get('joinUrl'):
+                links.append('<a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC for participation details</a>')
             actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
             return (f'<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
                     f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
