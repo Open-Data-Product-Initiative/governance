@@ -8,3 +8,7 @@
 .proposal-article ul ul > li{list-style-type:circle!important}
 .proposal-article ul ul ul > li{list-style-type:square!important}
 .proposal-article li::marker{color:#79508d}
+
+/* Group the record's frontmatter without competing with its title or content. */
+.proposal-metadata{background:#f0e9f4;border:1px solid #e8dfee;border-radius:8px;padding:20px 24px}
+@media(max-width:767px){.proposal-metadata{padding:18px}}
