@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 import sys
 import unittest
@@ -20,6 +21,16 @@ class OverviewPagesTests(unittest.TestCase):
         self.assertIn('50% support rule', tsc)
         self.assertIn('No separately approved family-wide policies', policies)
         self.assertIn('/governance/decisions/DEC-0001/', policies)
+
+    def test_generated_stylesheet_urls_track_content(self):
+        subprocess.run([sys.executable, 'scripts/generate_site.py'], cwd=ROOT, check=True, capture_output=True)
+        for route, styles in (('', ('landing.css', 'membership.css')),
+                              ('tsc/', ('proposals-index.css', 'membership.css')),
+                              ('proposals/ODEP-0004/', ('proposal.css', 'membership.css'))):
+            page = (ROOT / '_site' / route / 'index.html').read_text()
+            for style in styles:
+                digest = hashlib.sha256((ROOT / 'assets/governance' / style).read_bytes()).hexdigest()[:16]
+                self.assertIn(f'/governance/assets/governance/{style}?v={digest}', page)
 
 
 if __name__ == '__main__': unittest.main()

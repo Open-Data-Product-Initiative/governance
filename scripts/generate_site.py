@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate GitHub Pages from governance Markdown and the main-site shell."""
-import html,json,re,shutil
+import hashlib,html,json,re,shutil
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote
@@ -135,13 +135,17 @@ def overview_page(rendered, label):
     return ('''<main class="index-page overview-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>''' + html.escape(label) + '''</span></nav>
 <header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p>''' + heading + '</h1>' + introduction + '</header>' + blocks + '</div></main>')
 
+def stylesheet_url(name):
+    digest = hashlib.sha256((ROOT / 'assets/governance' / name).read_bytes()).hexdigest()[:16]
+    return f'/governance/assets/governance/{name}?v={digest}'
+
 def page(route,title,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
     if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
-        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="/governance/assets/governance/{style}">\n<link rel="stylesheet" href="/governance/assets/governance/membership.css">\n</head>')
+        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url(style)}">\n<link rel="stylesheet" href="{stylesheet_url("membership.css")}">\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
