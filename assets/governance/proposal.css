@@ -12,6 +12,7 @@
 /* Group the record's frontmatter without competing with its title or content. */
 .proposal-header{max-width:none}
 .proposal-metadata{flex-wrap:nowrap;gap:16px;overflow-x:auto;background:#f0e9f4;border:1px solid #e8dfee;border-radius:8px;padding:20px 24px}
-.proposal-metadata div{flex:0 1 auto;min-width:80px;overflow-wrap:anywhere}
+.proposal-metadata div{position:relative;flex:0 1 auto;min-width:80px;overflow-wrap:anywhere}
+.proposal-metadata div+div::before{content:"";position:absolute;left:-8px;top:0;bottom:0;border-left:1px solid #ddd0e5}
 .proposal-metadata dt{font-weight:700;color:#6b5677}
 @media(max-width:767px){.proposal-metadata{gap:16px;padding:18px}.proposal-metadata div{flex:0 0 100px}}
