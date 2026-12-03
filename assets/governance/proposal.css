@@ -27,4 +27,11 @@
 .proposal-article tbody tr:last-child td{border-bottom:0}
 .proposal-article tbody tr:nth-child(even){background:#fcfafd}
 .proposal-article td:first-child{font-weight:500;color:#392447}
+.proposal-article table :is(th,td) :is(ul,ol){margin:6px 0 8px;padding-left:20px}
+.proposal-article table :is(th,td) :is(ul,ol):first-child{margin-top:0}
+.proposal-article table :is(th,td) :is(ul,ol):last-child{margin-bottom:0}
+.proposal-article table :is(th,td) li{font-size:inherit;line-height:inherit;margin:0 0 4px}
+.proposal-article table :is(th,td) li:last-child{margin-bottom:0}
+.proposal-article table :is(th,td) p{font-size:inherit;line-height:inherit;margin:0 0 8px}
+.proposal-article table :is(th,td) p:last-child{margin-bottom:0}
 @media(max-width:767px){.proposal-article th,.proposal-article td{padding:10px 12px}}
