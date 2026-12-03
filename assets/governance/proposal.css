@@ -16,3 +16,15 @@
 .proposal-metadata div+div::before{content:"";position:absolute;left:-8px;top:0;bottom:0;border-left:1px solid #ddd0e5}
 .proposal-metadata dt{font-weight:700;color:#6b5677}
 @media(max-width:767px){.proposal-metadata{gap:16px;padding:18px}}
+
+/* Keep proposal tables readable as the article narrows. */
+.proposal-article table{width:100%;margin:20px 0 26px;border:1px solid #e8dfee;border-radius:8px;border-spacing:0;font-size:14px;line-height:1.6}
+.proposal-article th,.proposal-article td{min-width:140px;padding:12px 16px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.proposal-article th:first-child,.proposal-article td:first-child{width:25%;min-width:155px}
+.proposal-article th:first-child:nth-last-child(2) + th,.proposal-article td:first-child:nth-last-child(2) + td{min-width:240px}
+.proposal-article th{background:#f4eef7;color:#392447;font-weight:600;border-bottom:1px solid #e3d8e9}
+.proposal-article td{border-bottom:1px solid #eee8f1}
+.proposal-article tbody tr:last-child td{border-bottom:0}
+.proposal-article tbody tr:nth-child(even){background:#fcfafd}
+.proposal-article td:first-child{font-weight:500;color:#392447}
+@media(max-width:767px){.proposal-article th,.proposal-article td{padding:10px 12px}}
