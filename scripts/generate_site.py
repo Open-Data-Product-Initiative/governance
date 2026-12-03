@@ -4,6 +4,7 @@ import hashlib,html,json,re,shutil
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import unquote
+from xml.etree import ElementTree as ET
 import markdown
 from validate_governance import ROOT,parse,validate
 from proposal_index import proposal_index
@@ -18,6 +19,18 @@ out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
 shell=(ROOT/'assets/site-shell.html').read_text()
 base='https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 routes={'README.md':'','tsc/README.md':'tsc/','tsc/meetings/readme.md':'tsc/meetings/','proposals/README.md':'proposals/','decisions/README.md':'decisions/','policies/README.md':'policies/','roadmap/README.md':'roadmap/'}
+site_url = 'https://opendataproducts.org/governance/'
+page_metadata = {
+    '': ('Open Data Products Governance', 'Explore the people, proposals, decisions, policies and meetings shaping Open Data Products standards governance.'),
+    'tsc/': ('Technical Steering Committee', 'Learn about the Open Data Products Technical Steering Committee, its members, responsibilities and governance.'),
+    'tsc/meetings/': ('TSC Meetings and Minutes', 'Find Open Data Products Technical Steering Committee meeting information and historical minutes.'),
+    'tsc/join/': ('Join the Technical Steering Committee', 'Explore the Open Data Products TSC membership model and how to submit a nomination.'),
+    'tsc/role/': ('TSC Member Role', 'Learn about the responsibilities and expectations of an Open Data Products TSC member.'),
+    'proposals/': ('Enhancement Proposals', 'Browse Open Data Products enhancement proposals and learn how to propose a change and take part in review.'),
+    'decisions/': ('Governance Decisions', 'Explore Open Data Products governance decisions, their rationale and related enhancement proposals.'),
+    'policies/': ('Governance Policies and Practices', 'Find the Open Data Products Technical Charter, participation policies and governance practices.'),
+    'roadmap/': ('Standards Roadmap', 'Explore proposed and accepted Open Data Products specification and product changes and their target versions.'),
+}
 for p in (ROOT/'proposals').glob('ODEP-*.md'): routes[p.relative_to(ROOT).as_posix()]=f'proposals/{p.stem}/'
 for p in (ROOT/'decisions').glob('DEC-*.md'): routes[p.relative_to(ROOT).as_posix()]=f'decisions/{p.stem}/'
 def render(path):
@@ -139,14 +152,14 @@ def stylesheet_url(name):
     digest = hashlib.sha256((ROOT / 'assets/governance' / name).read_bytes()).hexdigest()[:16]
     return f'/governance/assets/governance/{name}?v={digest}'
 
-def page(route,title,content):
+def page(route,title,description,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
     if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url(style)}">\n<link rel="stylesheet" href="{stylesheet_url("membership.css")}">\n</head>')
-    p.write_text(page_shell.replace('{{TITLE}}',html.escape(title)).replace('{{CONTENT}}',content).replace('{{CANONICAL}}','https://opendataproducts.org/governance/'+route))
+    p.write_text(page_shell.replace('{{TITLE}}',html.escape(title, quote=True)).replace('{{DESCRIPTION}}',html.escape(description, quote=True)).replace('{{CANONICAL}}',html.escape(site_url+route, quote=True)).replace('{{CONTENT}}',content))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
 for path,route in routes.items():
@@ -182,9 +195,26 @@ for path,route in routes.items():
         content = render_roadmap(build_roadmap(specs, proposal_data, decision_data, json.loads((ROOT/'roadmap/products.json').read_text())))
     if path=='tsc/meetings/readme.md':
         content = meeting_index(ROOT)
-    page(route,'Open Data Products Governance',content)
-page('tsc/join/', 'Join the TSC | Open Data Products', join_page())
-page('tsc/role/', 'What being a TSC member means | Open Data Products', role_page())
+    if route in page_metadata:
+        title, description = page_metadata[route]
+    else:
+        data = parse((ROOT/path).read_text())[0]
+        title = f'{data["id"]}: {data["title"]}'
+        kind = 'enhancement proposal' if path.startswith('proposals/') else 'governance decision'
+        state = data.get('status', data.get('outcome', '')).replace('-', ' ')
+        description = f'{data["id"]}: {data["title"]}. Open Data Products {kind}; status: {state}.'
+    page(route, title + ' | Open Data Products', description, content)
+for route, content in (('tsc/join/', join_page()), ('tsc/role/', role_page())):
+    title, description = page_metadata[route]
+    page(route, title + ' | Open Data Products', description, content)
+
+# This sitemap covers only this deployment, which is mounted under /governance/.
+ET.register_namespace('', 'http://www.sitemaps.org/schemas/sitemap/0.9')
+urlset = ET.Element('{http://www.sitemaps.org/schemas/sitemap/0.9}urlset')
+for route in sorted(set(routes.values()) | {'tsc/join/', 'tsc/role/'}):
+    url = ET.SubElement(urlset, '{http://www.sitemaps.org/schemas/sitemap/0.9}url')
+    ET.SubElement(url, '{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text = site_url + route
+ET.ElementTree(urlset).write(out/'sitemap.xml', encoding='utf-8', xml_declaration=True)
 (out/'members.json').write_text(json.dumps(load_members(ROOT)[0], indent=2, ensure_ascii=False)+'\n')
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
