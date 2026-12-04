@@ -3,7 +3,7 @@
 import hashlib,html,json,re,shutil
 from pathlib import Path
 from html.parser import HTMLParser
-from urllib.parse import unquote
+from urllib.parse import unquote, urlencode
 from xml.etree import ElementTree as ET
 import markdown
 from validate_governance import ROOT,parse,validate
@@ -122,7 +122,19 @@ def record_page(path, rendered, kind):
         if data.get('collaborators'):
             metadata.append(('Collaborators', ', '.join(person['name'] for person in data['collaborators'])))
         related = ''
+        url = site_url + 'proposals/' + data['id'] + '/'
+        title = data['id'] + ': ' + data['title']
+        linkedin = 'https://www.linkedin.com/sharing/share-offsite/?' + urlencode({'url': url})
+        twitter = 'https://twitter.com/intent/tweet?' + urlencode({'text': title, 'url': url})
+        email = 'mailto:?' + urlencode({'subject': title, 'body': url})
+        share = (f'<div class="proposal-share" aria-label="Share this proposal"><span>Share this proposal</span>'
+                 f'<a href="{esc(linkedin, quote=True)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
+                 f'<a href="{esc(twitter, quote=True)}" target="_blank" rel="noopener noreferrer">X</a>'
+                 f'<a href="{esc(email, quote=True)}">Email</a>'
+                 f'<button type="button" class="proposal-copy" data-url="{esc(url, quote=True)}" hidden>Copy link</button>'
+                 f'<span class="proposal-share-status" role="status" aria-live="polite"></span></div>')
     else:
+        share = ''
         group, label = 'decisions', 'Decisions'
         badge = data['outcome'].replace('-', ' ').title()
         metadata = [('Decision date', data['date']), ('Authority', data['authority'])]
@@ -136,7 +148,7 @@ def record_page(path, rendered, kind):
             f'<span aria-hidden="true">/</span><span>{esc(data["id"])}</span></nav>'
             f'<header class="proposal-header"><div class="proposal-labels"><span class="proposal-id">{esc(data["id"])}</span>'
             f'<span class="proposal-status">{esc(badge)}</span></div>'
-            f'<h1>{esc(data["title"])}</h1><dl class="proposal-metadata">{meta}</dl></header>'
+            f'<h1>{esc(data["title"])}</h1><dl class="proposal-metadata">{meta}</dl>{share}</header>'
             f'<div class="proposal-layout"><aside class="proposal-sidebar"><nav aria-label="{kind.title()} sections">'
             f'<h2>On this page</h2><ol>{nav}</ol></nav></aside>'
             f'<div class="proposal-content"><details class="proposal-mobile-nav"><summary>On this page</summary>'
@@ -161,6 +173,9 @@ def page(route,title,description,content):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url(style)}">\n<link rel="stylesheet" href="{stylesheet_url("membership.css")}">\n</head>')
+    if re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
+        digest = hashlib.sha256((ROOT / 'assets/governance/proposal-share.js').read_bytes()).hexdigest()[:16]
+        page_shell = page_shell.replace('</head>', f'<script defer src="/governance/assets/governance/proposal-share.js?v={digest}"></script>\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title, quote=True)).replace('{{DESCRIPTION}}',html.escape(description, quote=True)).replace('{{CANONICAL}}',html.escape(site_url+route, quote=True)).replace('{{CONTENT}}',content))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))
