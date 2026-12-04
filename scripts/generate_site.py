@@ -127,7 +127,8 @@ def record_page(path, rendered, kind):
         linkedin = 'https://www.linkedin.com/sharing/share-offsite/?' + urlencode({'url': url})
         twitter = 'https://twitter.com/intent/tweet?' + urlencode({'text': title, 'url': url})
         email = 'mailto:?' + urlencode({'subject': title, 'body': url})
-        share = (f'<div class="proposal-share" aria-label="Share this proposal"><span>Share this proposal</span>'
+        share = (f'<div class="proposal-share" role="group" aria-label="Share this proposal">'
+                 f'<span class="proposal-share-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</span>'
                  f'<a href="{esc(linkedin, quote=True)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
                  f'<a href="{esc(twitter, quote=True)}" target="_blank" rel="noopener noreferrer">X</a>'
                  f'<a href="{esc(email, quote=True)}">Email</a>'
