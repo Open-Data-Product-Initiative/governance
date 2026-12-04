@@ -128,11 +128,11 @@ def record_page(path, rendered, kind):
         twitter = 'https://twitter.com/intent/tweet?' + urlencode({'text': title, 'url': url})
         email = 'mailto:?' + urlencode({'subject': title, 'body': url})
         share = (f'<div class="proposal-share" role="group" aria-label="Share this proposal">'
-                 f'<span class="proposal-share-label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</span>'
-                 f'<a href="{esc(linkedin, quote=True)}" target="_blank" rel="noopener noreferrer">LinkedIn</a>'
-                 f'<a href="{esc(twitter, quote=True)}" target="_blank" rel="noopener noreferrer">X</a>'
-                 f'<a href="{esc(email, quote=True)}">Email</a>'
-                 f'<button type="button" class="proposal-copy" data-url="{esc(url, quote=True)}" hidden>Copy link</button>'
+                 f'<span class="proposal-share-label"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i>Share</span>'
+                 f'<a href="{esc(linkedin, quote=True)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>LinkedIn</a>'
+                 f'<a href="{esc(twitter, quote=True)}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i>X</a>'
+                 f'<a href="{esc(email, quote=True)}"><i class="fa-regular fa-envelope" aria-hidden="true"></i>Email</a>'
+                 f'<button type="button" class="proposal-copy" data-url="{esc(url, quote=True)}" hidden><i class="fa-solid fa-link" aria-hidden="true"></i>Copy link</button>'
                  f'<span class="proposal-share-status" role="status" aria-live="polite"></span></div>')
     else:
         share = ''
@@ -176,7 +176,7 @@ def page(route,title,description,content):
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url(style)}">\n<link rel="stylesheet" href="{stylesheet_url("membership.css")}">\n</head>')
     if re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
         digest = hashlib.sha256((ROOT / 'assets/governance/proposal-share.js').read_bytes()).hexdigest()[:16]
-        page_shell = page_shell.replace('</head>', f'<script defer src="/governance/assets/governance/proposal-share.js?v={digest}"></script>\n</head>')
+        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">\n<script defer src="/governance/assets/governance/proposal-share.js?v={digest}"></script>\n</head>')
     p.write_text(page_shell.replace('{{TITLE}}',html.escape(title, quote=True)).replace('{{DESCRIPTION}}',html.escape(description, quote=True)).replace('{{CANONICAL}}',html.escape(site_url+route, quote=True)).replace('{{CONTENT}}',content))
 if validate(): raise SystemExit('Validation failed')
 shutil.copytree(ROOT/'assets/governance', out/'assets/governance', ignore=shutil.ignore_patterns('landing.html'))

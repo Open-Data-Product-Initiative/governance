@@ -40,8 +40,8 @@
 
 .proposal-share{display:flex;align-items:center;flex-wrap:wrap;column-gap:20px;row-gap:2px;margin-top:18px;font-size:13px}
 .proposal-share-label{display:inline-flex;align-items:center;gap:7px;color:#796d80;font-size:12px;font-weight:600;letter-spacing:.03em}
-.proposal-share-label svg{width:16px;height:16px}
-.proposal-share a,.proposal-share button{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:transparent;color:#673581;font:500 13px Poppins,sans-serif;cursor:pointer}
+.proposal-share a,.proposal-share button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0;border:0;background:transparent;color:#673581;font:500 13px Poppins,sans-serif;cursor:pointer}
+.proposal-share i{font-size:14px}
 .proposal-share a:hover,.proposal-share button:hover{color:#422352;text-decoration:underline;text-underline-offset:4px}
 .proposal-share button:focus-visible{outline:3px solid #a26bc3;outline-offset:4px}
 .proposal-share button[hidden]{display:none}
