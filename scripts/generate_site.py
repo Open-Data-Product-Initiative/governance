@@ -43,6 +43,8 @@ def render(path):
         import posixpath
         target=posixpath.normpath(target)
         fragment=('#'+url.split('#',1)[1]) if '#' in url else ''
+        if target.startswith('assets/governance/') and (ROOT / target).is_file():
+            return f'[{label}](/governance/{target}{fragment})'
         return f'[{label}]('+('/governance/'+routes[target] if target in routes else (base.replace('/blob/','/tree/') if (ROOT/target).is_dir() else base)+target)+fragment+')'
     return markdown.markdown(re.sub(r'\[([^\]]+)\]\(([^ )]+)\)',link,text),extensions=['tables','fenced_code','toc'])
 def latest_records(folder, prefix, date_field):

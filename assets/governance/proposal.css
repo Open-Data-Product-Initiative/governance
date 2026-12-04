@@ -35,3 +35,5 @@
 .proposal-article table :is(th,td) p{font-size:inherit;line-height:inherit;margin:0 0 8px}
 .proposal-article table :is(th,td) p:last-child{margin-bottom:0}
 @media(max-width:767px){.proposal-article th,.proposal-article td{padding:10px 12px}}
+
+.proposal-article img{max-width:100%;height:auto}
