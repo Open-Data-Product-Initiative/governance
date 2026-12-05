@@ -170,6 +170,14 @@ def stylesheet_url(name):
 def page(route,title,description,content):
     p=out/route/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
     page_shell = shell
+    if route:
+        # Reuse the landing hero while keeping the view's own heading as its h1.
+        landing_template = (ROOT / 'assets/governance/landing.html').read_text()
+        hero = landing_template.split('  <section class="gov-hero">', 1)[1].split('  </section>', 1)[0]
+        hero = '<section class="gov-hero">' + hero + '</section>'
+        hero = hero.replace('<h1>', '<p class="gov-hero-title">', 1).replace('</h1>', '</p>', 1)
+        content = '<div class="gov-landing">' + hero + '</div>' + content
+        page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url("landing.css")}">\n</head>')
     if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
