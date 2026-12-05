@@ -23,6 +23,14 @@ class ProposalIndexTests(unittest.TestCase):
                      {'id':'DEC-0002','date':'2026-02-01','outcome':'accepted','relatedProposals':['ODEP-0002']},
                      {'id':'DEC-0003','date':'2026-03-01','outcome':'rejected','relatedProposals':['ODEP-0003']}]
         self.assertEqual([p['id'] for p, _ in groups(proposals, decisions)['recently-approved']], ['ODEP-0002','ODEP-0001'])
+    def test_recently_edited_excludes_accepted_before_limiting(self):
+        proposals = [proposal(n, 'accepted' if n > 10 else 'draft') for n in range(1, 15)]
+        decision = {'id': 'DEC-0001', 'date': '2026-12-15', 'outcome': 'accepted', 'relatedProposals': ['ODEP-0014']}
+        proposals[-1]['decision'] = {'id': 'DEC-0001'}
+        result = groups(proposals, [decision])
+        self.assertEqual([p['id'] for p, _ in result['recently-edited']], [f'ODEP-{n:04d}' for n in range(10, 0, -1)])
+        self.assertEqual(result['recently-approved'][0][0]['id'], 'ODEP-0014')
+        self.assertEqual(len(result['all-proposals']), 14)
     def test_titles_are_escaped(self):
         p = proposal(1); p['title'] = '<script>bad</script>'
         self.assertNotIn('<script>bad</script>', proposal_index([p], []))

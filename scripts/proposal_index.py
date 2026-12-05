@@ -12,7 +12,7 @@ def groups(proposals, decisions):
             approved.append((decision['date'], proposal))
     approved.sort(key=lambda pair: (pair[0], pair[1]['id']), reverse=True)
     return {
-        'recently-edited': [(p, p['updated']) for p in ordered[:10]],
+        'recently-edited': [(p, p['updated']) for p in ordered if p['status'] != 'accepted'][:10],
         'recently-approved': [(p, date) for date, p in approved[:10]],
         'all-proposals': [(p, p['updated']) for p in ordered],
         'in-draft': [(p, p['updated']) for p in ordered if p['status'] == 'draft'][:10],
@@ -42,7 +42,7 @@ def proposal_index(proposals, decisions, guidance=""):
         contents = '<ul class="index-list">'+''.join(rows)+'</ul>' if rows else f'<p class="index-empty">{empty}</p>'
         return (f'<section class="index-section" id="{key}"><div class="index-section-heading">'
                 f'<h2>{title}</h2><p>{description}</p></div>{contents}</section>')
-    edited = section('recently-edited','Recently edited','The 10 most recently updated proposals.','No proposals have been recorded yet.')
+    edited = section('recently-edited','Recently edited','Up to 10 recently updated proposals that have not been accepted.','No unaccepted proposals have been recorded.')
     approved = section('recently-approved','Recently approved','Up to 10 proposals with an accepted decision, ordered by decision date.','No approved proposals have been recorded.','Decided')
     all_proposals = section('all-proposals','All proposals','The complete proposal register, ordered by most recently updated.','No proposals have been recorded yet.')
     draft = section('in-draft','In draft','Up to 10 drafts, ordered by most recently updated.','No proposals are currently in draft.')
