@@ -28,16 +28,23 @@
 .proposal-page .proposal-header > h1,
 .proposal-page .proposal-labels { margin-right: 180px; }
 .proposal-page .proposal-header::after { width: 150px; height: 100px; }
-.index-page .proposal-index-hero {
+.index-page .proposal-index-hero,
+.index-page .tsc-action-hero,
+.membership-page .tsc-action-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(240px, 310px);
   gap: 32px;
   align-items: center;
   padding-right: 32px;
 }
-.index-page .proposal-index-hero::after { display: none; }
-.proposal-index-intro > p:not(.index-eyebrow) { font-size: 16px; line-height: 1.7; color: #62566c; margin: 0; max-width: 640px; }
-.index-page .proposal-guide-callout {
+.index-page .proposal-index-hero::after,
+.index-page .tsc-action-hero::after,
+.membership-page .tsc-action-hero::after { display: none; }
+.proposal-index-intro > p:not(.index-eyebrow),
+.index-page .tsc-hero-intro > p:not(.index-eyebrow) { font-size: 16px; line-height: 1.7; color: #62566c; margin: 0; max-width: 640px; }
+.index-page .proposal-guide-callout,
+.index-page .hero-action,
+.membership-page .hero-action {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -48,10 +55,14 @@
   background: #fff;
   color: #4d2860;
 }
-.index-page .proposal-guide-callout:hover { background: #faf6fc; text-decoration: none; }
-.proposal-guide-callout span:first-child { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #79508d; }
-.proposal-guide-callout strong { font-size: 17px; line-height: 1.35; }
-.proposal-guide-callout span:last-child { font-size: 13px; line-height: 1.5; }
+.index-page .proposal-guide-callout:hover,
+.index-page .hero-action:hover,
+.membership-page .hero-action:hover { background: #faf6fc; text-decoration: none; }
+.proposal-guide-callout span:first-child, .hero-action span:first-child { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #79508d; }
+.proposal-guide-callout strong, .hero-action strong { font-size: 17px; line-height: 1.35; }
+.proposal-guide-callout span:last-child, .hero-action span:last-child { font-size: 13px; line-height: 1.5; }
+.membership-page .hero-action:focus-visible { outline: 3px solid #a26bc3; outline-offset: 4px; }
+.next-meeting:target { scroll-margin-top: 24px; }
 @media (max-width: 767px) {
   .index-page .index-header,
   .membership-page .join-hero,
@@ -63,7 +74,9 @@
   .proposal-page .proposal-header { margin-bottom: 0; }
   .proposal-page .proposal-header > h1,
   .proposal-page .proposal-labels { margin-right: 0; }
-  .index-page .proposal-index-hero { grid-template-columns: 1fr; gap: 22px; padding: 24px 22px; }
+  .index-page .proposal-index-hero,
+  .index-page .tsc-action-hero,
+  .membership-page .tsc-action-hero { grid-template-columns: 1fr; gap: 22px; padding: 24px 22px; }
   .index-page .index-header::after,
   .membership-page .join-hero::after,
   .proposal-page .proposal-header::after { display: none; }
