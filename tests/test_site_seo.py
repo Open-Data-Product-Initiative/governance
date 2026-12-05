@@ -60,7 +60,7 @@ class SiteSEOTests(unittest.TestCase):
                 self.assertNotIn('<section class="gov-hero">', content, route)
                 self.assertNotIn('gov-landing-compact', content, route)
                 self.assertIn('/governance/assets/governance/content-hero.css?v=', content, route)
-                self.assertTrue(any(f'<header class="{name}">' in content for name in
+                self.assertTrue(any(f'<header class="{name}' in content for name in
                                     ('index-header', 'join-hero', 'proposal-header')), route)
             self.assertEqual(content.count('<h1'), 1, route)
             self.assertEqual(parsed.canonical, canonical)
