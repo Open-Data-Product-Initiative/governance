@@ -176,7 +176,8 @@ def page(route,title,description,content):
         hero = landing_template.split('  <section class="gov-hero">', 1)[1].split('  </section>', 1)[0]
         hero = '<section class="gov-hero">' + hero + '</section>'
         hero = hero.replace('<h1>', '<p class="gov-hero-title">', 1).replace('</h1>', '</p>', 1)
-        content = '<div class="gov-landing">' + hero + '</div>' + content
+        hero = re.sub(r'<p class="gov-intro">.*?</p><div class="gov-actions">.*?</div>', '', hero, count=1)
+        content = '<div class="gov-landing gov-landing-compact">' + hero + '</div>' + content
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url("landing.css")}">\n</head>')
     if not route or route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') or re.fullmatch(r'(?:proposals/ODEP|decisions/DEC)-[0-9]+/', route):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')

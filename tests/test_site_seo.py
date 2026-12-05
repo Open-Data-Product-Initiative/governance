@@ -55,6 +55,12 @@ class SiteSEOTests(unittest.TestCase):
             parsed.feed(content)
             self.assertEqual(content.count('<section class="gov-hero">'), 1, route)
             self.assertIn('Open governance.<br><span>Better standards.</span>', content, route)
+            if route != '.':
+                self.assertIn('gov-landing gov-landing-compact', content, route)
+                hero = content.split('<section class="gov-hero">', 1)[1].split('</section>', 1)[0]
+                self.assertNotIn('gov-actions', hero, route)
+            if route in ('tsc/join', 'tsc/role'):
+                self.assertEqual(content.count('collaborative-governance.webp'), 1, route)
             self.assertEqual(content.count('<h1'), 1, route)
             self.assertIn('/governance/assets/governance/landing.css?v=', content, route)
             self.assertEqual(parsed.canonical, canonical)
