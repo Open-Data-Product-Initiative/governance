@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+from hero_actions import hero_action
 
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 
@@ -56,10 +57,10 @@ def next_meeting(root, now=None):
             if not event.get('joinUrl'):
                 links.append('<a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC for participation details</a>')
             actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
-            return (f'<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
+            return (f'<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
                     f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
                     f'<p>{details}</p>{actions}</section>')
-    return ('''<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>
+    return ('''<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>
 <h2>Next meeting to be announced</h2><p>A date has not been published yet. <a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC</a> for details or to participate.</p></section>''')
 
 
@@ -102,5 +103,5 @@ def meeting_index(root, now=None):
                         f'<ul class="meeting-index-list">{"".join(rows)}</ul></section>')
     content = ''.join(sections) if sections else '<section class="index-section"><p class="index-empty">No meeting records have been published yet.</p></section>'
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><a href="/governance/tsc/">TSC</a><span aria-hidden="true">/</span><span>Meetings</span></nav>
-<header class="index-header"><p class="index-eyebrow">TECHNICAL STEERING COMMITTEE</p><h1>TSC meetings</h1><p>Explore meeting records and follow the discussions and decisions that shaped the project.</p></header>
+<header class="index-header tsc-action-hero"><div class="tsc-hero-intro"><p class="index-eyebrow">TECHNICAL STEERING COMMITTEE</p><h1>TSC meetings</h1><p>Explore meeting records and follow the discussions and decisions that shaped the project.</p></div>''' + hero_action('#next-meeting', 'PARTICIPATE', 'Next TSC meeting', 'See meeting details') + '''</header>
 ''' + next_meeting(root, now) + schedule_section(root) + content + '</div></main>')

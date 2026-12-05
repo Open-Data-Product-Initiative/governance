@@ -28,6 +28,8 @@ class MeetingIndexTests(unittest.TestCase):
             page = meeting_index(directory)
             self.assertIn('No meeting records have been published yet.', page)
             self.assertIn('Next meeting to be announced', page)
+            self.assertIn('href="#next-meeting"', page)
+            self.assertIn('id="next-meeting"', page)
 
     def test_upcoming_meeting_and_expiry(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -39,6 +41,7 @@ class MeetingIndexTests(unittest.TestCase):
             path.write_text(json.dumps({'nextMeeting': event}))
             page = meeting_index(directory, datetime(2027, 1, 15, 10, tzinfo=timezone.utc))
             self.assertIn('15 January 2027, 15:00 (UTC+04:00)', page)
+            self.assertIn('id="next-meeting"', page)
             self.assertIn('Online &amp; open', page)
             self.assertIn('href="https://example.org/join"', page)
             self.assertLess(page.index('NEXT MEETING'), page.index('No meeting records'))

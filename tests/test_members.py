@@ -63,5 +63,11 @@ class MembershipTests(unittest.TestCase):
         self.assertIn('tsc-nomination.md', role)
         self.assertIn('not a count of deployments using ODPS', role)
         self.assertIn('Individual appointments and voting rights require an authorized decision', join)
+        for page, target in ((tsc, '/governance/tsc/role/'), (join, 'tsc-nomination.md'),
+                             (role, '/governance/tsc/join/')):
+            header = page.split('</header>', 1)[0]
+            self.assertIn('tsc-action-hero', header)
+            action = header.split('<a class="hero-action"', 1)[1].split('</a>', 1)[0]
+            self.assertIn(target, action)
 
 if __name__=='__main__': unittest.main()

@@ -13,6 +13,7 @@ from decision_index import decision_index
 from meeting_index import meeting_index
 from members import load_members
 from membership_pages import tsc_members, join_page, role_page, recruitment
+from hero_actions import hero_action
 from roadmap import build_roadmap, render_roadmap
 
 out=ROOT/'_site'; shutil.rmtree(out,ignore_errors=True);out.mkdir()
@@ -194,7 +195,8 @@ for path,route in routes.items():
         content=record_page(path, content, 'decision')
     if path=='tsc/README.md':
         content=overview_page(content, 'TSC')
-        content=content.replace('</header>', '<div class="join-actions"><a class="membership-button" href="/governance/tsc/role/">What being a TSC member means</a><a href="/governance/tsc/join/">Join the TSC →</a></div></header>', 1)
+        content=content.replace('<header class="index-header">', '<header class="index-header tsc-action-hero"><div class="tsc-hero-intro">', 1)
+        content=content.replace('</header>', '<div class="join-actions"><a href="/governance/tsc/join/">Join the TSC →</a></div></div>' + hero_action('/governance/tsc/role/', 'TSC MEMBERSHIP', 'What being a TSC member means', 'Explore the role') + '</header>', 1)
         marker = '<section class="overview-section">'
         first = content.index(marker)
         second = content.index(marker, first + len(marker))
