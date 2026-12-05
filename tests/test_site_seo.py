@@ -53,16 +53,16 @@ class SiteSEOTests(unittest.TestCase):
             parsed = MetadataParser()
             content = path.read_text()
             parsed.feed(content)
-            self.assertEqual(content.count('<section class="gov-hero">'), 1, route)
-            self.assertIn('Open governance.<br><span>Better standards.</span>', content, route)
-            if route != '.':
-                self.assertIn('gov-landing gov-landing-compact', content, route)
-                hero = content.split('<section class="gov-hero">', 1)[1].split('</section>', 1)[0]
-                self.assertNotIn('gov-actions', hero, route)
-            if route in ('tsc/join', 'tsc/role'):
-                self.assertEqual(content.count('collaborative-governance.webp'), 1, route)
+            if route == '.':
+                self.assertEqual(content.count('<section class="gov-hero">'), 1)
+                self.assertIn('/governance/assets/governance/landing.css?v=', content)
+            else:
+                self.assertNotIn('<section class="gov-hero">', content, route)
+                self.assertNotIn('gov-landing-compact', content, route)
+                self.assertIn('/governance/assets/governance/content-hero.css?v=', content, route)
+                self.assertTrue(any(f'<header class="{name}">' in content for name in
+                                    ('index-header', 'join-hero', 'proposal-header')), route)
             self.assertEqual(content.count('<h1'), 1, route)
-            self.assertIn('/governance/assets/governance/landing.css?v=', content, route)
             self.assertEqual(parsed.canonical, canonical)
             self.assertEqual(parsed.meta['og:url'], canonical)
             self.assertEqual(parsed.meta['og:title'], parsed.title)
