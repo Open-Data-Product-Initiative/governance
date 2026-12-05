@@ -2,6 +2,10 @@
 
 Historical minutes are organized by year. [2024](2024/) · [2025](2025/) · [2026](2026/).
 
+## 2027 meetings
+
+Meetings are scheduled for the third Tuesday of each month from January through November at 19:00 UAE time (UTC+04:00): 19 January, 16 February, 16 March, 20 April, 18 May, 15 June, 20 July, 17 August, 21 September, 19 October and 16 November. There is no December meeting. [Join the meeting](https://meet.google.com/odd-avej-kdr). The public schedule and automatic next-meeting selection use [schedule-2027.json](schedule-2027.json).
+
 The meetings page displays its next-meeting block from [next-meeting.json](next-meeting.json). When a meeting is planned, replace `null` with an object such as:
 
 ```json
@@ -14,6 +18,6 @@ The meetings page displays its next-meeting block from [next-meeting.json](next-
 }
 ```
 
-The example is illustrative, not a scheduled meeting. Use a date and time with an explicit UTC offset; `endsAt`, `details`, and the HTTPS links are optional. Once the meeting ends (or at the end of its local day if no end is provided), the daily site refresh returns the block to its unannounced state until another meeting is entered.
+The example is illustrative, not a scheduled meeting. Use a date and time with an explicit UTC offset; `endsAt`, `details`, and the HTTPS links are optional. Once the meeting ends (or at the end of its local day if no end is provided), the daily site refresh selects the next scheduled meeting, if available, or returns the block to its unannounced state.
 
 For a meeting agenda prepared in advance, add `<!-- meeting-status: planned -->` to its Markdown file so the index labels it as a planned meeting. After the meeting, update the document with its notes and remove the marker when the minutes are ready.

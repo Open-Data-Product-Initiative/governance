@@ -53,4 +53,18 @@ class MeetingIndexTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 meeting_index(directory, datetime(2027, 1, 15, 10, tzinfo=timezone.utc))
 
+    def test_schedule_advances_after_existing_meeting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / 'tsc/meetings'
+            folder.mkdir(parents=True)
+            (folder / 'next-meeting.json').write_text(json.dumps({'nextMeeting': {'startsAt': '2026-12-11T17:00:00+04:00'}}))
+            (folder / 'schedule-2027.json').write_text(json.dumps({'joinUrl': 'https://example.org/join', 'startsAt': ['2027-02-16T19:00:00+04:00', '2027-01-19T19:00:00+04:00']}))
+            before = meeting_index(directory, datetime(2026, 12, 1, tzinfo=timezone.utc))
+            self.assertIn('11 December 2026, 17:00', before)
+            after = meeting_index(directory, datetime(2027, 1, 20, tzinfo=timezone.utc))
+            self.assertIn('16 February 2027, 19:00', after)
+            self.assertIn('19 January', after)
+            self.assertIn('href="https://example.org/join"', after)
+            self.assertIn('Next meeting to be announced', meeting_index(directory, datetime(2027, 3, 1, tzinfo=timezone.utc)))
+
 if __name__ == '__main__': unittest.main()

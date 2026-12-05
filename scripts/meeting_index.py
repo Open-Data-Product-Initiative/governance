@@ -9,11 +9,31 @@ from urllib.parse import quote, urlsplit
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 
 
+def scheduled_meetings(root):
+    path = root / 'tsc/meetings/schedule-2027.json'
+    if not path.exists():
+        return []
+    data = json.loads(path.read_text())
+    url = data['joinUrl']
+    parsed = urlsplit(url)
+    if parsed.scheme != 'https' or not parsed.netloc:
+        raise ValueError('schedule joinUrl must be an HTTPS URL')
+    events = []
+    for timestamp in data['startsAt']:
+        start = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
+        if start.utcoffset() is None:
+            raise ValueError('scheduled meeting must include a time zone offset')
+        events.append({'startsAt': timestamp, 'joinUrl': url,
+                       'details': 'Open meeting; all are welcome to join.'})
+    return sorted(events, key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
+
+
 def next_meeting(root, now=None):
     path = root / 'tsc/meetings/next-meeting.json'
     data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
-    event = data['nextMeeting']
-    if event is not None:
+    events = ([data['nextMeeting']] if data['nextMeeting'] is not None else []) + scheduled_meetings(root)
+    events.sort(key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
+    for event in events:
         start = datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00'))
         if start.utcoffset() is None:
             raise ValueError('next meeting startsAt must include a time zone offset')
@@ -41,6 +61,18 @@ def next_meeting(root, now=None):
                     f'<p>{details}</p>{actions}</section>')
     return ('''<section class="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>
 <h2>Next meeting to be announced</h2><p>A date has not been published yet. <a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC</a> for details or to participate.</p></section>''')
+
+
+def schedule_section(root):
+    events = scheduled_meetings(root)
+    if not events:
+        return ''
+    dates = ''.join(f'<li><time datetime="{escape(event["startsAt"], quote=True)}">'
+                    f'{datetime.fromisoformat(event["startsAt"]).strftime("%d %B")}</time></li>' for event in events)
+    url = escape(events[0]['joinUrl'], quote=True)
+    return (f'<section class="index-section meeting-schedule"><div class="index-section-heading">'
+            f'<h2>2027 meeting schedule</h2><p>Third Tuesday of each month, January to November, at 19:00 UAE time (UTC+04:00). No meeting in December.</p></div>'
+            f'<ul class="meeting-schedule-dates">{dates}</ul><p><a href="{url}">Join the meeting</a></p></section>')
 
 
 def meeting_index(root, now=None):
@@ -71,4 +103,4 @@ def meeting_index(root, now=None):
     content = ''.join(sections) if sections else '<section class="index-section"><p class="index-empty">No meeting records have been published yet.</p></section>'
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><a href="/governance/tsc/">TSC</a><span aria-hidden="true">/</span><span>Meetings</span></nav>
 <header class="index-header"><p class="index-eyebrow">TECHNICAL STEERING COMMITTEE</p><h1>TSC meetings</h1><p>Explore meeting records and follow the discussions and decisions that shaped the project.</p></header>
-''' + next_meeting(root, now) + content + '</div></main>')
+''' + next_meeting(root, now) + schedule_section(root) + content + '</div></main>')
