@@ -174,6 +174,8 @@ def page(route,title,description,content):
         page_shell = page_shell.replace('<main class="container" style="padding-top: 150px; padding-bottom: 80px; min-height: 55vh;">{{CONTENT}}</main>', '{{CONTENT}}')
         style = 'landing.css' if not route else ('proposals-index.css' if route in ('proposals/', 'decisions/', 'tsc/', 'tsc/join/', 'tsc/role/', 'tsc/meetings/', 'roadmap/', 'policies/') else 'proposal.css')
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="{stylesheet_url(style)}">\n<link rel="stylesheet" href="{stylesheet_url("membership.css")}">\n</head>')
+    if route == 'proposals/':
+        page_shell = page_shell.replace('</head>', '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">\n</head>')
     if re.fullmatch(r'proposals/ODEP-[0-9]+/', route):
         digest = hashlib.sha256((ROOT / 'assets/governance/proposal-share.js').read_bytes()).hexdigest()[:16]
         page_shell = page_shell.replace('</head>', f'<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">\n<script defer src="/governance/assets/governance/proposal-share.js?v={digest}"></script>\n</head>')
