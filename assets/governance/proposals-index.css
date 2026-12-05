@@ -19,6 +19,7 @@
 
 /* Bring recently edited proposals forward in the register. */
 @media(min-width:768px){.recent-proposals-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}}
+.index-heading-icon{color:#815c92;font-size:.8em;margin-right:10px}
 #recently-edited{background:#eee7f5;border-color:#d9c8e5}
 #recently-edited .index-section-heading,#recently-edited .index-list li+li{border-color:#dcd0e5}
 #recently-edited .proposal-status-draft{background:#fff}

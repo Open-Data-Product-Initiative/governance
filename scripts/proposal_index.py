@@ -22,7 +22,7 @@ def groups(proposals, decisions):
 
 def proposal_index(proposals, decisions, guidance=""):
     data = groups(proposals, decisions)
-    def section(key, title, description, empty, date_label='Updated'):
+    def section(key, title, description, empty, date_label='Updated', icon=''):
         rows = []
         for proposal, date in data[key]:
             lead = proposal.get('lead') or {}
@@ -40,14 +40,14 @@ def proposal_index(proposals, decisions, guidance=""):
                         f'<span class="index-row-meta"><span>Lead: {lead_text}</span>'
                         f'<span>{date_label}: {date_markup}</span></span></a></li>')
         contents = '<ul class="index-list">'+''.join(rows)+'</ul>' if rows else f'<p class="index-empty">{empty}</p>'
+        icon_markup = f'<i class="fa-solid fa-{icon} index-heading-icon" aria-hidden="true"></i>' if icon else ''
         return (f'<section class="index-section" id="{key}"><div class="index-section-heading">'
-                f'<h2>{title}</h2><p>{description}</p></div>{contents}</section>')
-    edited = section('recently-edited','Recently edited','Up to 10 recently updated proposals that have not been accepted.','No unaccepted proposals have been recorded.')
-    approved = section('recently-approved','Recently approved','Up to 10 proposals with an accepted decision, ordered by decision date.','No approved proposals have been recorded.','Decided')
+                f'<h2>{icon_markup}{title}</h2><p>{description}</p></div>{contents}</section>')
+    edited = section('recently-edited','Recently edited','Up to 10 recently updated proposals that have not been accepted.','No unaccepted proposals have been recorded.', icon='pen-to-square')
+    approved = section('recently-approved','Recently approved','Up to 10 proposals with an accepted decision, ordered by decision date.','No approved proposals have been recorded.','Decided', icon='circle-check')
     all_proposals = section('all-proposals','All proposals','The complete proposal register, ordered by most recently updated.','No proposals have been recorded yet.')
     draft = section('in-draft','In draft','Up to 10 drafts, ordered by most recently updated.','No proposals are currently in draft.')
     review = section('in-review','In review','Up to 10 proposals in community review, ordered by most recently updated.','No proposals are currently in community review.')
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><span>Proposals</span></nav>
 <header class="index-header"><p class="index-eyebrow">OPEN DATA PRODUCTS GOVERNANCE</p><h1>Enhancement proposals</h1><p>Explore ideas, follow community review and see how proposals move toward a decision.</p><div class="index-actions"><a href="#submit-proposal">How to make a proposal</a></div></header>
-<div class="index-callout"><strong>Open process</strong><span>The enhancement process was accepted by TSC consensus. <a href="/governance/decisions/DEC-0001/">Read the decision</a>.</span></div>
-<div class="index-grid recent-proposals-grid">''' + edited + approved + '</div>' + all_proposals + '<div class="index-grid">' + draft + review + '</div><section class="index-guide" id="submit-proposal">' + guidance + '</section></div></main>')
+''' + review + '<div class="index-grid recent-proposals-grid">' + edited + approved + '</div>' + all_proposals + '<div class="index-grid">' + draft + '</div><section class="index-guide" id="submit-proposal">' + guidance + '</section></div></main>')
