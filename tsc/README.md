@@ -1,13 +1,13 @@
 # Technical Steering Committee
 
-The Technical Steering Committee (TSC) provides technical oversight for the Open Data Products project. Explore its responsibilities, meeting records and ways to take part.
+The Technical Steering Committee (TSC) provides technical oversight for the Open Data Products project. Explore its responsibilities, meetings and ways to take part.
 
 ## Explore the TSC
 
 - [Membership and assignments](MEMBERS.md)
   Learn about membership and recorded maintainer assignments.
-- [Meeting records](meetings/readme.md)
-  Browse minutes and historical decisions by year.
+- [Upcoming meetings and records](meetings/readme.md)
+  Find upcoming meeting dates and join links, and browse past minutes and decisions.
 - [Elections and appointments](elections/README.md)
   Learn how the chair is elected and find historical appointments.
 
