@@ -32,12 +32,13 @@ def proposal_index(proposals, decisions, guidance=""):
             date_text = escape(date) if date else ''
             date_markup = f'<time datetime="{date_text}">{date_text}</time>' if date else 'Not yet recorded'
             lead_text = escape(lead.get('name', 'Unassigned'))
-            rows.append(f'<li><a class="index-row" href="/governance/proposals/{ident}/">'
-                        f'<span class="index-row-main"><span class="index-id">{ident}</span>'
-                        f'<span class="index-row-title">{title_text}</span></span>'
-                        f'<span class="index-row-meta"><span class="index-status">{status}</span>'
-                        f'<span>Lead: {lead_text}</span><span>{date_label}: {date_markup}</span></span>'
-                        f'</a></li>')
+            status_class = escape(proposal['status'], quote=True)
+            rows.append(f'<li><a class="index-row proposal-row" href="/governance/proposals/{ident}/">'
+                        f'<span class="proposal-row-heading"><span class="index-id">{ident}</span>'
+                        f'<span class="index-status proposal-status-{status_class}">{status}</span></span>'
+                        f'<span class="index-row-title">{title_text}</span>'
+                        f'<span class="index-row-meta"><span>Lead: {lead_text}</span>'
+                        f'<span>{date_label}: {date_markup}</span></span></a></li>')
         contents = '<ul class="index-list">'+''.join(rows)+'</ul>' if rows else f'<p class="index-empty">{empty}</p>'
         return (f'<section class="index-section" id="{key}"><div class="index-section-heading">'
                 f'<h2>{title}</h2><p>{description}</p></div>{contents}</section>')
