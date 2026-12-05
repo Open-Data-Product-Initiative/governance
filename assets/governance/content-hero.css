@@ -1,0 +1,45 @@
+/* The page's own title, introduction and actions form the hero. */
+.index-page .index-header,
+.membership-page .join-hero,
+.proposal-page .proposal-header {
+  position: relative;
+  max-width: none;
+  min-height: 190px;
+  padding: 30px 270px 30px 32px;
+  margin-bottom: 32px;
+  background: #f0e8f6;
+  border-radius: 10px;
+}
+.index-page .index-header::after,
+.membership-page .join-hero::after,
+.proposal-page .proposal-header::after {
+  content: '';
+  position: absolute;
+  width: 190px;
+  height: 150px;
+  top: 20px;
+  right: 32px;
+  background: url('/governance/assets/governance/collaborative-governance.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+.overview-page .index-header { margin-bottom: 32px; }
+.membership-page .join-hero > div { max-width: 760px; }
+.proposal-page .proposal-header { margin-bottom: 0; padding-right: 32px; }
+.proposal-page .proposal-header > h1,
+.proposal-page .proposal-labels { margin-right: 180px; }
+.proposal-page .proposal-header::after { width: 150px; height: 100px; }
+@media (max-width: 767px) {
+  .index-page .index-header,
+  .membership-page .join-hero,
+  .proposal-page .proposal-header {
+    min-height: 0;
+    padding: 24px 22px;
+    margin-bottom: 24px;
+  }
+  .proposal-page .proposal-header { margin-bottom: 0; }
+  .proposal-page .proposal-header > h1,
+  .proposal-page .proposal-labels { margin-right: 0; }
+  .index-page .index-header::after,
+  .membership-page .join-hero::after,
+  .proposal-page .proposal-header::after { display: none; }
+}
