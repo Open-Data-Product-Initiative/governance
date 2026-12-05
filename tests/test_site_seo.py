@@ -51,7 +51,12 @@ class SiteSEOTests(unittest.TestCase):
             route = path.parent.relative_to(out).as_posix()
             canonical = BASE if route == '.' else BASE + route + '/'
             parsed = MetadataParser()
-            parsed.feed(path.read_text())
+            content = path.read_text()
+            parsed.feed(content)
+            self.assertEqual(content.count('<section class="gov-hero">'), 1, route)
+            self.assertIn('Open governance.<br><span>Better standards.</span>', content, route)
+            self.assertEqual(content.count('<h1'), 1, route)
+            self.assertIn('/governance/assets/governance/landing.css?v=', content, route)
             self.assertEqual(parsed.canonical, canonical)
             self.assertEqual(parsed.meta['og:url'], canonical)
             self.assertEqual(parsed.meta['og:title'], parsed.title)
