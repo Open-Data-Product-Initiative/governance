@@ -1,0 +1,41 @@
+name: Publish TSC nomination drafts
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: tsc-nomination-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.TSC_NOMINATION_PUBLISH_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Import consented open nominations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/import_tsc_nominations.py
+      - name: Validate and publish drafts
+        run: |
+          if [ -z "$(git status --porcelain -- proposals/)" ]; then exit 0; fi
+          python scripts/validate_governance.py --base HEAD
+          python -m unittest discover -s tests
+          python scripts/generate_site.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add proposals/ODEP-*.md
+          git commit -s -m 'Record TSC nomination drafts'
+          git push origin HEAD:main
