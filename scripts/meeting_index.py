@@ -29,7 +29,7 @@ def scheduled_meetings(root):
     return sorted(events, key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
 
 
-def next_meeting(root, now=None):
+def upcoming_event(root, now=None):
     path = root / 'tsc/meetings/next-meeting.json'
     data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
     events = ([data['nextMeeting']] if data['nextMeeting'] is not None else []) + scheduled_meetings(root)
@@ -42,38 +42,57 @@ def next_meeting(root, now=None):
         if end.utcoffset() is None or end < start:
             raise ValueError('next meeting endsAt must include an offset and follow startsAt')
         if (now or datetime.now(timezone.utc)) <= end:
-            date = escape(start.strftime('%d %B %Y, %H:%M'))
-            offset = start.strftime('%z')
-            date += f' (UTC{offset[:3]}:{offset[3:]})'
-            details = escape(event.get('details', 'Participation details will be announced.'))
-            links = []
-            for field, label in [('agendaUrl', 'View agenda'), ('joinUrl', 'Join meeting')]:
-                if event.get(field):
-                    url = event[field]
-                    parsed = urlsplit(url)
-                    if parsed.scheme != 'https' or not parsed.netloc:
-                        raise ValueError(f'{field} must be an HTTPS URL')
-                    links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
-            if not event.get('joinUrl'):
-                links.append('<a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC for participation details</a>')
-            actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
-            return (f'<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
-                    f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
-                    f'<p>{details}</p>{actions}</section>')
+            return event
+    return None
+
+
+def next_meeting(root, now=None):
+    event = upcoming_event(root, now)
+    if event:
+        start = datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00'))
+        date = escape(start.strftime('%d %B %Y, %H:%M'))
+        offset = start.strftime('%z')
+        date += f' (UTC{offset[:3]}:{offset[3:]})'
+        details = escape(event.get('details', 'Participation details will be announced.'))
+        links = []
+        for field, label in [('agendaUrl', 'View agenda'), ('joinUrl', 'Join meeting')]:
+            if event.get(field):
+                url = event[field]
+                parsed = urlsplit(url)
+                if parsed.scheme != 'https' or not parsed.netloc:
+                    raise ValueError(f'{field} must be an HTTPS URL')
+                links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
+        if not event.get('joinUrl'):
+            links.append('<a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC for participation details</a>')
+        actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
+        return (f'<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
+                f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
+                f'<p>{details}</p>{actions}</section>')
     return ('''<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>
 <h2>Next meeting to be announced</h2><p>A date has not been published yet. <a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC</a> for details or to participate.</p></section>''')
 
 
-def schedule_section(root):
+def schedule_section(root, now=None):
     events = scheduled_meetings(root)
+    current = now or datetime.now(timezone.utc)
+    next_event = upcoming_event(root, current)
+    next_start = datetime.fromisoformat(next_event['startsAt'].replace('Z', '+00:00')) if next_event else None
+    events = [event for event in events
+              if datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')).replace(hour=23, minute=59, second=59) >= current
+              and datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')) != next_start]
     if not events:
         return ''
-    dates = ''.join(f'<li><time datetime="{escape(event["startsAt"], quote=True)}">'
-                    f'{datetime.fromisoformat(event["startsAt"]).strftime("%d %B")}</time></li>' for event in events)
+    def date_list(items):
+        dates = ''.join(f'<li><time datetime="{escape(event["startsAt"], quote=True)}">'
+                        f'{datetime.fromisoformat(event["startsAt"]).strftime("%A, %d %B %Y")}</time></li>' for event in items)
+        return f'<ul class="meeting-schedule-dates">{dates}</ul>'
+    remaining = events[3:]
+    more = (f'<details class="meeting-schedule-more"><summary>Show all {len(events)} upcoming dates</summary>'
+            f'{date_list(remaining)}</details>') if remaining else ''
     url = escape(events[0]['joinUrl'], quote=True)
     return (f'<section class="index-section meeting-schedule"><div class="index-section-heading">'
-            f'<h2>2027 meeting schedule</h2><p>Third Tuesday of each month, January to November, at 19:00 UAE time (UTC+04:00). No meeting in December.</p></div>'
-            f'<ul class="meeting-schedule-dates">{dates}</ul><p><a href="{url}">Join the meeting</a></p></section>')
+            f'<h2>More upcoming meetings</h2><p>Third Tuesday of each month, January to November, at 19:00 UAE time (UTC+04:00). No meeting in December.</p></div>'
+            f'{date_list(events[:3])}{more}<p><a href="{url}">Join the meeting</a></p></section>')
 
 
 def meeting_index(root, now=None):
@@ -104,4 +123,4 @@ def meeting_index(root, now=None):
     content = ''.join(sections) if sections else '<section class="index-section"><p class="index-empty">No meeting records have been published yet.</p></section>'
     return ('''<main class="index-page"><div class="index-wrap"><nav class="index-breadcrumb" aria-label="Breadcrumb"><a href="/governance/">Governance</a><span aria-hidden="true">/</span><a href="/governance/tsc/">TSC</a><span aria-hidden="true">/</span><span>Meetings</span></nav>
 <header class="index-header tsc-action-hero"><div class="tsc-hero-intro"><p class="index-eyebrow">TECHNICAL STEERING COMMITTEE</p><h1>TSC meetings</h1><p>Explore meeting records and follow the discussions and decisions that shaped the project.</p></div>''' + hero_action('#next-meeting', 'PARTICIPATE', 'Next TSC meeting', 'See meeting details') + '''</header>
-''' + next_meeting(root, now) + schedule_section(root) + content + '</div></main>')
+''' + next_meeting(root, now) + schedule_section(root, now) + content + '</div></main>')
