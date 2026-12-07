@@ -12,13 +12,15 @@ class NominationImportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'proposals').mkdir()
-            issue = {'number': 4, 'state': 'open', 'html_url': 'https://github.com/example/repo/issues/4',
+            issue = {'number': 4, 'title': 'Nomination: <Alex> & team', 'state': 'open', 'html_url': 'https://github.com/example/repo/issues/4',
                      'body': MARKER + '\n- [x] I confirm the nominee agrees to this public nomination and publication of the information provided.\n<script>alert(1)</script> [bad](missing.md)'}
             self.assertEqual(import_issues([issue], root), ['ODEP-0001'])
             text = (root / 'proposals/ODEP-0001.md').read_text()
             self.assertIn('&lt;script&gt;', text)
             self.assertNotIn('[bad](missing.md)', text)
             self.assertIn('status: draft', text)
+            self.assertEqual(__import__('yaml').safe_load(text.split('---', 2)[1])['title'], 'Nomination: <Alex> & team')
+            self.assertIn('# Nomination: &lt;Alex&gt; &amp; team', text)
             self.assertEqual(import_issues([issue], root), [])
 
     def test_skips_unconsented_unrelated_and_closed(self):
