@@ -34,14 +34,15 @@ def import_issues(issues, root=ROOT):
         number = max(numbers, default=0) + 1
         numbers.append(number)
         ident = f'ODEP-{number:04d}'
-        title = f"TSC membership nomination (GitHub issue #{issue['number']})"
+        title = f"TSC nomination: {issue['title']}"
+        heading = html.escape(title, quote=True).replace('[', '&#91;').replace(']', '&#93;')
         metadata = {'id': ident, 'title': title, 'type': 'governance', 'status': 'draft',
                     'lead': None, 'collaborators': [], 'specifications': [],
                     'products': [], 'targetReleases': {}, 'discussion': url}
         # Render issue content as inert text, not executable HTML or live Markdown.
         content = html.escape(body.replace(MARKER, '').strip(), quote=True).replace('[', '&#91;').replace(']', '&#93;')
         record = ('---\n' + yaml.safe_dump(metadata, sort_keys=False, allow_unicode=True) + '---\n\n'
-                  f'# {title}\n\n## Summary\n\n'
+                  f'# {heading}\n\n## Summary\n\n'
                   f'Public TSC membership nomination submitted in [issue #{issue["number"]}]({url}). '
                   'This draft records an application for consideration; it does not appoint a member or confer voting rights.\n\n'
                   '## Problem Statement\n\nThe TSC needs to consider this nomination under the membership process.\n\n'
