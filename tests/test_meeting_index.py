@@ -66,8 +66,28 @@ class MeetingIndexTests(unittest.TestCase):
             self.assertIn('11 December 2026, 17:00', before)
             after = meeting_index(directory, datetime(2027, 1, 20, tzinfo=timezone.utc))
             self.assertIn('16 February 2027, 19:00', after)
-            self.assertIn('19 January', after)
+            self.assertNotIn('19 January 2027', after)
             self.assertIn('href="https://example.org/join"', after)
             self.assertIn('Next meeting to be announced', meeting_index(directory, datetime(2027, 3, 1, tzinfo=timezone.utc)))
+
+    def test_schedule_shows_three_additional_dates_and_expands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory) / 'tsc/meetings'
+            folder.mkdir(parents=True)
+            dates = [f'2027-0{month}-19T19:00:00+04:00' for month in range(1, 7)]
+            (folder / 'schedule-2027.json').write_text(json.dumps({'joinUrl': 'https://example.org/join', 'startsAt': dates}))
+            page = meeting_index(directory, datetime(2027, 2, 20, tzinfo=timezone.utc))
+            self.assertIn('19 March 2027, 19:00', page)
+            schedule = page.split('<section class="index-section meeting-schedule">', 1)[1].split('</section>', 1)[0]
+            self.assertNotIn('19 March 2027', schedule)
+            self.assertNotIn('19 February 2027', schedule)
+            self.assertEqual(schedule.count('<li>'), 3)
+            self.assertNotIn('<details', schedule)
+            page = meeting_index(directory, datetime(2026, 12, 1, tzinfo=timezone.utc))
+            schedule = page.split('<section class="index-section meeting-schedule">', 1)[1].split('</section>', 1)[0]
+            preview, remainder = schedule.split('<details', 1)
+            self.assertEqual(preview.count('<li>'), 3)
+            self.assertEqual(remainder.count('<li>'), 2)
+            self.assertIn('Show all 5 upcoming dates', remainder)
 
 if __name__ == '__main__': unittest.main()
