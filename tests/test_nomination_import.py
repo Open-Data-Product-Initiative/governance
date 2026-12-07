@@ -19,8 +19,8 @@ class NominationImportTests(unittest.TestCase):
             self.assertIn('&lt;script&gt;', text)
             self.assertNotIn('[bad](missing.md)', text)
             self.assertIn('status: draft', text)
-            self.assertEqual(__import__('yaml').safe_load(text.split('---', 2)[1])['title'], 'Nomination: <Alex> & team')
-            self.assertIn('# Nomination: &lt;Alex&gt; &amp; team', text)
+            self.assertEqual(__import__('yaml').safe_load(text.split('---', 2)[1])['title'], 'TSC nomination: Nomination: <Alex> & team')
+            self.assertIn('# TSC nomination: Nomination: &lt;Alex&gt; &amp; team', text)
             self.assertEqual(import_issues([issue], root), [])
 
     def test_skips_unconsented_unrelated_and_closed(self):
