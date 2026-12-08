@@ -20,4 +20,4 @@ The meetings page displays its next-meeting block from [next-meeting.json](next-
 
 The example is illustrative, not a scheduled meeting. Use a date and time with an explicit UTC offset; `endsAt`, `details`, and the HTTPS links are optional. Once the meeting ends (or at the end of its local day if no end is provided), the daily site refresh selects the next scheduled meeting, if available, or returns the block to its unannounced state.
 
-For a meeting agenda prepared in advance, add `<!-- meeting-status: planned -->` to its Markdown file so the index labels it as a planned meeting. After the meeting, update the document with its notes and remove the marker when the minutes are ready.
+For a meeting agenda prepared in advance, add `<!-- meeting-status: planned -->` to its Markdown file so the index labels it as a planned meeting. Use `<!-- meeting-status: confirmed -->` when the meeting is confirmed. After the meeting, update the document with its notes and remove the marker when the minutes are ready.
