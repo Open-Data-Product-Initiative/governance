@@ -104,16 +104,17 @@ def meeting_index(root, now=None):
             continue
         text = path.read_text()
         heading = re.search(r'^#\s+(.+?)\s*$', text, re.MULTILINE)
-        planned = '<!-- meeting-status: planned -->' in text
+        status = next((value for value in ('planned', 'confirmed')
+                       if f'<!-- meeting-status: {value} -->' in text), None)
         title = heading.group(1) if heading else path.stem
         url = BASE + quote(path.relative_to(root).as_posix(), safe='/')
-        meetings.setdefault(year, []).append((path.stem, title, url, planned))
+        meetings.setdefault(year, []).append((path.stem, title, url, status))
     sections = []
     for year in sorted(meetings, reverse=True):
         rows = []
-        for _, title, url, planned in sorted(meetings[year], reverse=True):
-            label = 'PLANNED MEETING' if planned else 'MEETING RECORD'
-            action = 'View agenda and notes' if planned else 'Read minutes'
+        for _, title, url, status in sorted(meetings[year], reverse=True):
+            label = f'{status.upper()} MEETING' if status else 'MEETING RECORD'
+            action = 'View agenda and notes' if status else 'Read minutes'
             rows.append(f'<li><a class="meeting-index-row" href="{escape(url, quote=True)}">'
                         f'<span class="meeting-index-label">{label}</span><span class="meeting-index-title">{escape(title)}</span>'
                         f'<span class="meeting-index-action">{action}</span></a></li>')
