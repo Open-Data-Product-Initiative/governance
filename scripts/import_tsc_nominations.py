@@ -34,7 +34,8 @@ def import_issues(issues, root=ROOT):
         number = max(numbers, default=0) + 1
         numbers.append(number)
         ident = f'ODEP-{number:04d}'
-        title = f"TSC nomination: {issue['title']}"
+        issue_title = issue['title']
+        title = issue_title if issue_title.lower().startswith('tsc nomination:') else f'TSC nomination: {issue_title}'
         heading = html.escape(title, quote=True).replace('[', '&#91;').replace(']', '&#93;')
         metadata = {'id': ident, 'title': title, 'type': 'governance', 'status': 'draft',
                     'lead': None, 'collaborators': [], 'specifications': [],

@@ -8,6 +8,17 @@ from import_tsc_nominations import import_issues, MARKER
 
 
 class NominationImportTests(unittest.TestCase):
+    def test_existing_nomination_prefix_is_not_duplicated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'proposals').mkdir()
+            issue = {'number': 83, 'title': 'TSC nomination: Petr Mikeska (Dawiso)', 'state': 'open',
+                     'html_url': 'https://example.com/83', 'body': MARKER + '\n- [x] I confirm the nominee agrees to this public nomination and publication of the information provided.'}
+            self.assertEqual(import_issues([issue], root), ['ODEP-0001'])
+            text = (root / 'proposals/ODEP-0001.md').read_text()
+            self.assertEqual(__import__('yaml').safe_load(text.split('---', 2)[1])['title'], issue['title'])
+            self.assertIn('# ' + issue['title'], text)
+
     def test_consent_idempotence_and_inert_content(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
