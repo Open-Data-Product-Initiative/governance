@@ -1,5 +1,7 @@
 name: Publish TSC nomination drafts
 on:
+  issues:
+    types: [opened, edited, reopened]
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
@@ -14,6 +16,7 @@ concurrency:
 
 jobs:
   import:
+    if: github.event_name != 'issues' || contains(github.event.issue.body, '<!-- tsc-nomination-v1 -->')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
