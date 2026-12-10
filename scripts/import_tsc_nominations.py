@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import yaml
+from nomination_agenda import update_agenda
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = '<!-- tsc-nomination-v1 -->'
@@ -62,6 +63,7 @@ def main():
                             check=True, capture_output=True, text=True)
     pages = json.loads(result.stdout)
     created = import_issues([issue for page in pages for issue in page])
+    update_agenda(ROOT, created)
     print('Created: ' + ', '.join(created) if created else 'No new consented nominations.')
 
 

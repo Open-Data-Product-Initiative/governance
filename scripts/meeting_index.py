@@ -24,8 +24,12 @@ def scheduled_meetings(root):
         start = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
         if start.utcoffset() is None:
             raise ValueError('scheduled meeting must include a time zone offset')
-        events.append({'startsAt': timestamp, 'joinUrl': url,
-                       'details': 'Open meeting; all are welcome to join.'})
+        event = {'startsAt': timestamp, 'joinUrl': url,
+                 'details': 'Open meeting; all are welcome to join.'}
+        agenda = Path(f'tsc/meetings/{start:%Y}/tsc-{start:%Y-%m-%d}.md')
+        if (root / agenda).is_file():
+            event['agendaUrl'] = BASE + quote(agenda.as_posix(), safe='/')
+        events.append(event)
     return sorted(events, key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
 
 
