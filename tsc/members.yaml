@@ -274,3 +274,56 @@ members:
   photo: https://opendataproducts.org/images/nazia-hasan.jpg
   profile: https://www.linkedin.com/in/naziahasan/
   description: Product Experience Lead
+- id: jeff-watson
+  name: Jeff Watson
+  github: jbwatson60
+  organization: Agentics Transformation Ltd
+  title: null
+  perspectives: []
+  roles:
+  - tsc_member
+  votingStatus: voting
+  appointmentDate: '2026-12-11'
+  termExpiration: '2027-12-11'
+  appointmentDecision: DEC-0003
+  status: active
+  maintains: []
+  photo: null
+  profile: null
+  description: null
+- id: petr-mikeska
+  name: Petr Mikeska
+  github: petrmikeska
+  organization: Dawiso s.r.o.
+  title: CEO and co-founder
+  perspectives:
+  - platform-implementer
+  roles:
+  - tsc_member
+  votingStatus: voting
+  appointmentDate: '2026-12-11'
+  termExpiration: '2027-12-11'
+  appointmentDecision: DEC-0003
+  status: active
+  maintains: []
+  photo: null
+  profile: null
+  description: null
+- id: jan-dvorak
+  name: Jan Dvořák
+  github: null
+  organization: Dawiso s.r.o.
+  title: Software engineer
+  perspectives:
+  - platform-implementer
+  roles:
+  - tsc_member
+  votingStatus: non-voting
+  appointmentDate: '2026-12-11'
+  termExpiration: '2027-12-11'
+  appointmentDecision: DEC-0003
+  status: active
+  maintains: []
+  photo: null
+  profile: null
+  description: null
