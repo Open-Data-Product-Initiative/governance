@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 from hero_actions import hero_action
+from meeting_calendar import calendar_url, series_url
 
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 
@@ -68,6 +69,7 @@ def next_meeting(root, now=None):
                 links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
         if not event.get('joinUrl'):
             links.append('<a href="https://github.com/Open-Data-Product-Initiative/governance/issues">Contact the TSC for participation details</a>')
+        links.append(f'<a href="{escape(calendar_url(event), quote=True)}" type="text/calendar">Add to calendar (.ics)</a>')
         actions = f'<div class="next-meeting-actions">{"".join(links)}</div>' if links else ''
         return (f'<section class="next-meeting" id="next-meeting"><div class="next-meeting-label">NEXT MEETING</div>'
                 f'<h2>Upcoming TSC meeting</h2><p class="next-meeting-date"><time datetime="{escape(event["startsAt"], quote=True)}">{date}</time></p>'
@@ -96,7 +98,9 @@ def schedule_section(root, now=None):
     url = escape(events[0]['joinUrl'], quote=True)
     return (f'<section class="index-section meeting-schedule"><div class="index-section-heading">'
             f'<h2>More upcoming meetings</h2><p>Third Tuesday of each month, January to November, at 19:00 UAE time (UTC+04:00). No meeting in December.</p></div>'
-            f'{date_list(events[:3])}{more}<p><a href="{url}">Join the meeting</a></p></section>')
+            f'{date_list(events[:3])}{more}<p class="meeting-schedule-actions"><a href="{url}">Join the meeting</a>'
+            f'<a href="{escape(series_url(), quote=True)}" type="text/calendar">Add all meetings to calendar (.ics)</a>'
+            f'<a href="{escape(series_url("webcal"), quote=True)}">Subscribe for updates</a></p></section>')
 
 
 def meeting_index(root, now=None):
