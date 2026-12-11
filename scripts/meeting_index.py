@@ -5,10 +5,55 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from hero_actions import hero_action
 from meeting_calendar import calendar_url, series_url
 
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
+
+
+def meeting_time(value, zone=None):
+    """Parse a meeting time.
+
+    With a named IANA time zone such as Asia/Dubai, a time written without an offset gets
+    that zone's offset for its own date, so daylight-saving changes are applied per meeting.
+    A time written with an offset must agree with the zone on that date.
+    """
+    moment = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if zone:
+        try:
+            tz = ZoneInfo(zone)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError(f'unknown time zone: {zone}') from None
+        if moment.utcoffset() is None:
+            local = moment.replace(tzinfo=tz)
+            if (local.astimezone(timezone.utc).astimezone(tz).replace(tzinfo=None) != moment
+                    or local.replace(fold=1).utcoffset() != local.utcoffset()):
+                raise ValueError(f'{value} is skipped or repeated by a clock change in {zone}; write it with an explicit offset')
+            moment = local
+        elif moment.utcoffset() != moment.astimezone(tz).utcoffset():
+            raise ValueError(f'{value} does not match the {zone} offset on that date')
+    if moment.utcoffset() is None:
+        raise ValueError('meeting times need a time zone offset or a timeZone')
+    return moment
+
+
+def normalized(event, zone=None):
+    """Return a copy of the event whose times carry the offset that applies on their date."""
+    zone = event.get('timeZone', zone)
+    result = dict(event)
+    for field in ('startsAt', 'endsAt'):
+        if event.get(field):
+            result[field] = meeting_time(event[field], zone).isoformat()
+    if zone:
+        result['timeZone'] = zone
+    return result
+
+
+def announced_meeting(root):
+    path = Path(root) / 'tsc/meetings/next-meeting.json'
+    data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
+    return normalized(data['nextMeeting']) if data.get('nextMeeting') else None
 
 
 def scheduled_meetings(root):
@@ -22,11 +67,9 @@ def scheduled_meetings(root):
         raise ValueError('schedule joinUrl must be an HTTPS URL')
     events = []
     for timestamp in data['startsAt']:
-        start = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
-        if start.utcoffset() is None:
-            raise ValueError('scheduled meeting must include a time zone offset')
-        event = {'startsAt': timestamp, 'joinUrl': url,
-                 'details': 'Open meeting; all are welcome to join.'}
+        event = normalized({'startsAt': timestamp, 'joinUrl': url,
+                            'details': 'Open meeting; all are welcome to join.'}, data.get('timeZone'))
+        start = datetime.fromisoformat(event['startsAt'])
         agenda = Path(f'tsc/meetings/{start:%Y}/tsc-{start:%Y-%m-%d}.md')
         if (root / agenda).is_file():
             event['agendaUrl'] = BASE + quote(agenda.as_posix(), safe='/')
@@ -35,9 +78,8 @@ def scheduled_meetings(root):
 
 
 def upcoming_event(root, now=None):
-    path = root / 'tsc/meetings/next-meeting.json'
-    data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
-    events = ([data['nextMeeting']] if data['nextMeeting'] is not None else []) + scheduled_meetings(root)
+    announced = announced_meeting(root)
+    events = ([announced] if announced else []) + scheduled_meetings(root)
     events.sort(key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
     for event in events:
         start = datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00'))

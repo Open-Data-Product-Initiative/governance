@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from meeting_calendar import calendar, write_calendars
-from meeting_index import meeting_index
+from meeting_index import meeting_index, meeting_time
 
 NOW = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
@@ -70,5 +70,46 @@ class MeetingCalendarTests(unittest.TestCase):
         schedule = page.split('<section class="index-section meeting-schedule">', 1)[1].split('</section>', 1)[0]
         self.assertIn('href="https://opendataproducts.org/governance/tsc/meetings/tsc-meetings.ics"', schedule)
         self.assertIn('href="webcal://opendataproducts.org/governance/tsc/meetings/tsc-meetings.ics"', schedule)
+
+    def test_named_time_zone_applies_each_dates_offset(self):
+        folder = self.root / 'tsc/meetings'
+        (folder / 'next-meeting.json').write_text(json.dumps({'nextMeeting': None}))
+        # Helsinki is UTC+02:00 in winter and UTC+03:00 in summer; 17:00 local must follow that.
+        (folder / 'schedule-2027.json').write_text(json.dumps({'timeZone': 'Europe/Helsinki', 'joinUrl': 'https://example.org/join',
+            'startsAt': ['2027-01-19T17:00:00', '2027-07-20T17:00:00', '2027-10-19T17:00:00+03:00']}))
+        out = self.root / '_site'
+        write_calendars(self.root, out, NOW)
+        series = (out / 'tsc/meetings/tsc-meetings.ics').read_text()
+        self.assertIn('DTSTART:20270119T150000Z', series)
+        self.assertIn('DTSTART:20270720T140000Z', series)
+        self.assertIn('DTSTART:20271019T140000Z', series)
+        page = meeting_index(self.root, NOW)
+        self.assertIn('19 January 2027, 17:00 (UTC+02:00)', page)
+        self.assertIn('2027-07-20T17:00:00+03:00', page)
+
+    def test_named_time_zone_rejects_wrong_or_unclear_times(self):
+        self.assertEqual(meeting_time('2027-01-19T19:00:00', 'Asia/Dubai').isoformat(), '2027-01-19T19:00:00+04:00')
+        self.assertEqual(meeting_time('2027-01-19T17:00:00+02:00', 'Europe/Helsinki').utcoffset().total_seconds(), 7200)
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            meeting_time('2027-07-20T17:00:00+02:00', 'Europe/Helsinki')
+        with self.assertRaisesRegex(ValueError, 'clock change'):
+            meeting_time('2027-03-28T03:30:00', 'Europe/Helsinki')  # skipped when clocks go forward
+        with self.assertRaisesRegex(ValueError, 'clock change'):
+            meeting_time('2027-10-31T03:30:00', 'Europe/Helsinki')  # happens twice when clocks go back
+        with self.assertRaisesRegex(ValueError, 'unknown time zone'):
+            meeting_time('2027-01-19T19:00:00', 'Mars/Olympus')
+        with self.assertRaisesRegex(ValueError, 'offset or a timeZone'):
+            meeting_time('2027-01-19T19:00:00')
+
+    def test_next_meeting_can_use_a_named_time_zone(self):
+        (self.root / 'tsc/meetings/next-meeting.json').write_text(json.dumps({'nextMeeting': {
+            'startsAt': '2027-06-01T10:00:00', 'endsAt': '2027-06-01T11:30:00', 'timeZone': 'America/New_York'}}))
+        (self.root / 'tsc/meetings/schedule-2027.json').unlink()
+        out = self.root / '_site'
+        write_calendars(self.root, out, NOW)
+        single = (out / 'tsc/meetings/calendar/tsc-2027-06-01.ics').read_text()
+        self.assertIn('DTSTART:20270601T140000Z', single)
+        self.assertIn('DTEND:20270601T153000Z', single)
+        self.assertIn('1 June 2027, 10:00 (UTC-04:00)', meeting_index(self.root, NOW))
 
 if __name__ == '__main__': unittest.main()

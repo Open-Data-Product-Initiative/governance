@@ -20,7 +20,7 @@ The meetings page displays its next-meeting block from [next-meeting.json](next-
 }
 ```
 
-The example is illustrative, not a scheduled meeting. Use a date and time with an explicit UTC offset; `endsAt`, `details`, and the HTTPS links are optional. Once the meeting ends (or at the end of its local day if no end is provided), the daily site refresh selects the next scheduled meeting, if available, or returns the block to its unannounced state.
+The example is illustrative, not a scheduled meeting. Use a date and time with an explicit UTC offset, or add `"timeZone"` with an IANA time zone name such as `"Asia/Dubai"` or `"Europe/Helsinki"` and write local times without an offset. With a time zone, each date gets the offset in force on that day, so daylight-saving changes are handled for you; an offset that is written out must match the zone on that date, and a local time skipped or repeated by a clock change must be written with its offset. `schedule-2027.json` accepts the same `timeZone` field for all of its dates. `endsAt`, `details`, and the HTTPS links are optional. Once the meeting ends (or at the end of its local day if no end is provided), the daily site refresh selects the next scheduled meeting, if available, or returns the block to its unannounced state.
 
 The site build also publishes calendar files from the same data: one per meeting at `/governance/tsc/meetings/calendar/tsc-YYYY-MM-DD.ics` and a subscribable series at `/governance/tsc/meetings/tsc-meetings.ics`. Times are written in UTC; a meeting without `endsAt` is listed as one hour long.
 

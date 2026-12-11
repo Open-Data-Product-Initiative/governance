@@ -1,5 +1,4 @@
 """Publish TSC meetings as iCalendar (.ics) files built from the meeting schedule."""
-import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -44,10 +43,9 @@ def _fold(line):
 
 def all_meetings(root):
     """Return the announced next meeting and the published schedule, oldest first, without duplicates."""
-    from meeting_index import scheduled_meetings  # imported here: meeting_index links to these files
-    path = Path(root) / 'tsc/meetings/next-meeting.json'
-    data = json.loads(path.read_text()) if path.exists() else {'nextMeeting': None}
-    events = ([data['nextMeeting']] if data['nextMeeting'] is not None else []) + scheduled_meetings(Path(root))
+    from meeting_index import announced_meeting, scheduled_meetings  # imported here: meeting_index links to these files
+    announced = announced_meeting(root)
+    events = ([announced] if announced else []) + scheduled_meetings(Path(root))
     unique = {}
     for event in events:
         unique.setdefault(_parse(event['startsAt']), event)
