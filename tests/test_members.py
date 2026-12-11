@@ -14,8 +14,8 @@ class MembershipTests(unittest.TestCase):
     def test_existing_participants_and_maintainers_are_not_assumed_voters(self):
         data, errors = load_members(ROOT)
         self.assertEqual(errors, [])
-        self.assertEqual(len(data['members']), 14)
-        self.assertEqual(sum(m['votingStatus'] == 'voting' for m in data['members']), 10)
+        self.assertEqual(len(data['members']), 17)
+        self.assertEqual(sum(m['votingStatus'] == 'voting' for m in data['members']), 12)
         people = {m['id']: m for m in data['members']}
         self.assertIn('ODPS', people['jarkko-moilanen']['maintains'])
         self.assertIn('ODPG', people['zaher-abou-shakra']['maintains'])
@@ -23,7 +23,7 @@ class MembershipTests(unittest.TestCase):
         existing = [m for m in data['members'] if m['status'] == 'existing_tsc_member']
         self.assertEqual(len(existing), 10)
         self.assertTrue(all('tsc_member' in m['roles'] and m.get('membershipEvidence') for m in existing))
-        self.assertIn('Current TSC voting members', tsc_members(data))
+        self.assertIn('Current TSC members', tsc_members(data))
         self.assertIn('Voting member', tsc_members(data))
         self.assertIn('tsc-nomination.md', join_page())
 
@@ -50,7 +50,7 @@ class MembershipTests(unittest.TestCase):
         import subprocess
         subprocess.run([sys.executable,'scripts/generate_site.py'],cwd=ROOT,check=True,capture_output=True)
         data=json.loads((ROOT/'_site/members.json').read_text())
-        self.assertEqual(len(data['members']),14)
+        self.assertEqual(len(data['members']),17)
         join=(ROOT/'_site/tsc/join/index.html').read_text()
         self.assertIn('Help shape the future of data product standards', join)
         self.assertIn('tsc-nomination.md', join)
