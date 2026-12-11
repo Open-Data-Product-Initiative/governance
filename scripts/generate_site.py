@@ -32,7 +32,11 @@ page_metadata = {
     'policies/': ('Governance Policies and Practices', 'Find the Open Data Products Technical Charter, participation policies and governance practices.'),
     'roadmap/': ('Standards Roadmap', 'Explore proposed and accepted Open Data Products specification and product changes and their target versions.'),
 }
-for p in (ROOT/'proposals').glob('ODEP-*.md'): routes[p.relative_to(ROOT).as_posix()]=f'proposals/{p.stem}/'
+def public_proposal_paths():
+    return [p for p in (ROOT/'proposals').glob('ODEP-*.md')
+            if '<!-- site-exclude: test-record -->' not in p.read_text()]
+
+for p in public_proposal_paths(): routes[p.relative_to(ROOT).as_posix()]=f'proposals/{p.stem}/'
 for p in (ROOT/'decisions').glob('DEC-*.md'): routes[p.relative_to(ROOT).as_posix()]=f'decisions/{p.stem}/'
 def render(path):
     text=(ROOT/path).read_text()
@@ -50,7 +54,8 @@ def render(path):
     return markdown.markdown(re.sub(r'\[([^\]]+)\]\(([^ )]+)\)',link,text),extensions=['tables','fenced_code','toc'])
 def latest_records(folder, prefix, date_field):
     records = []
-    for p in (ROOT / folder).glob(prefix + '-*.md'):
+    paths = public_proposal_paths() if folder == 'proposals' else (ROOT / folder).glob(prefix + '-*.md')
+    for p in paths:
         data = proposal_record(p, ROOT) if folder == 'proposals' else parse(p.read_text())[0]
         records.append(data)
     return sorted(records, key=lambda record: (record[date_field] or '', record['id']), reverse=True)[:3]
@@ -204,7 +209,7 @@ for path,route in routes.items():
     if path=='policies/README.md':
         content=overview_page(content, 'Policies')
     if path=='proposals/README.md':
-        proposals = [proposal_record(p, ROOT) for p in sorted((ROOT/'proposals').glob('ODEP-*.md'))]
+        proposals = [proposal_record(p, ROOT) for p in sorted(public_proposal_paths())]
         decisions = [parse(p.read_text())[0] for p in sorted((ROOT/'decisions').glob('DEC-*.md'))]
         guidance = render('docs/proposal-guide.md')
         guidance = re.sub(r'<(/?)h([12])(?=[ >])', lambda m: '<'+m.group(1)+'h'+str(int(m.group(2))+1), guidance)
@@ -214,7 +219,7 @@ for path,route in routes.items():
         content = decision_index(records)
     if path=='roadmap/README.md':
         specs = json.loads((ROOT/'roadmap/specifications.json').read_text())
-        proposal_data = [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')]
+        proposal_data = [parse(p.read_text())[0] for p in public_proposal_paths()]
         decision_data = [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')]
         content = render_roadmap(build_roadmap(specs, proposal_data, decision_data, json.loads((ROOT/'roadmap/products.json').read_text())))
     if path=='tsc/meetings/readme.md':
@@ -242,8 +247,9 @@ ET.ElementTree(urlset).write(out/'sitemap.xml', encoding='utf-8', xml_declaratio
 (out/'members.json').write_text(json.dumps(load_members(ROOT)[0], indent=2, ensure_ascii=False)+'\n')
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
-    for p in sorted((ROOT/folder).glob(prefix+'*.md')):
+    paths = public_proposal_paths() if kind == 'proposals' else (ROOT/folder).glob(prefix+'*.md')
+    for p in sorted(paths):
         d=proposal_record(p, ROOT) if kind == 'proposals' else parse(p.read_text())[0];d['url']=f'https://opendataproducts.org/governance/{folder}/{p.stem}/';records.append(d)
     (out/(kind+'.json')).write_text(json.dumps(records,indent=2,default=str)+'\n')
-(out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in (ROOT/'proposals').glob('ODEP-*.md')], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')], json.loads((ROOT/'roadmap/products.json').read_text())),indent=2)+'\n')
+(out/'roadmap.json').write_text(json.dumps(build_roadmap(json.loads((ROOT/'roadmap/specifications.json').read_text()), [parse(p.read_text())[0] for p in public_proposal_paths()], [parse(p.read_text())[0] for p in (ROOT/'decisions').glob('DEC-*.md')], json.loads((ROOT/'roadmap/products.json').read_text())),indent=2)+'\n')
 print('Generated',len(routes) + 2,'pages and four registries')
