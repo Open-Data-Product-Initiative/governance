@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import yaml
-from meeting_index import scheduled_meetings
+from meeting_index import combined_meetings
 
 BASE = 'https://github.com/Open-Data-Product-Initiative/governance/blob/main/'
 
@@ -23,7 +23,7 @@ def update_agenda(root, created, now=None):
         return
     config_file = folder / 'next-meeting.json'
     config = json.loads(config_file.read_text()) if config_file.exists() else {'nextMeeting': None}
-    events = ([config['nextMeeting']] if config.get('nextMeeting') else []) + scheduled_meetings(root)
+    events = combined_meetings(root)
     current = now or datetime.now(timezone.utc)
     future = []
     for event in events:

@@ -11,6 +11,7 @@ from proposal_index import proposal_index
 from proposal_dates import proposal_record
 from decision_index import decision_index
 from meeting_index import meeting_index
+from meeting_calendar import write_calendars
 from members import load_members
 from membership_pages import tsc_members, join_page, role_page, recruitment
 from hero_actions import hero_action
@@ -244,6 +245,7 @@ for route in sorted(set(routes.values()) | {'tsc/join/', 'tsc/role/'}):
     url = ET.SubElement(urlset, '{http://www.sitemaps.org/schemas/sitemap/0.9}url')
     ET.SubElement(url, '{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text = site_url + route
 ET.ElementTree(urlset).write(out/'sitemap.xml', encoding='utf-8', xml_declaration=True)
+write_calendars(ROOT, out)
 (out/'members.json').write_text(json.dumps(load_members(ROOT)[0], indent=2, ensure_ascii=False)+'\n')
 for kind,folder,prefix in [('proposals','proposals','ODEP-'),('decisions','decisions','DEC-')]:
     records=[]
