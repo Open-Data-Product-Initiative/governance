@@ -43,13 +43,8 @@ def _fold(line):
 
 def all_meetings(root):
     """Return the announced next meeting and the published schedule, oldest first, without duplicates."""
-    from meeting_index import announced_meeting, scheduled_meetings  # imported here: meeting_index links to these files
-    announced = announced_meeting(root)
-    events = ([announced] if announced else []) + scheduled_meetings(Path(root))
-    unique = {}
-    for event in events:
-        unique.setdefault(_parse(event['startsAt']), event)
-    return [unique[start] for start in sorted(unique)]
+    from meeting_index import combined_meetings  # imported here: meeting_index links to these files
+    return combined_meetings(Path(root))
 
 
 def file_name(event):
@@ -108,5 +103,9 @@ def write_calendars(root, out, now=None):
         start = _parse(event['startsAt'])
         name = f'{SUMMARY}, {start:%d %B %Y}'
         (folder / 'calendar' / file_name(event)).write_bytes(calendar([event], name, now).encode('utf-8'))
-    (folder / SERIES_FILE).write_bytes(calendar(events, 'Open Data Products TSC meetings', now).encode('utf-8'))
+    current = now or datetime.now(timezone.utc)
+    upcoming = [event for event in events
+                if (_parse(event['endsAt']) if event.get('endsAt')
+                    else _parse(event['startsAt']) + DEFAULT_DURATION) > current]
+    (folder / SERIES_FILE).write_bytes(calendar(upcoming, 'Open Data Products TSC meetings', now).encode('utf-8'))
     return len(events)

@@ -112,4 +112,37 @@ class MeetingCalendarTests(unittest.TestCase):
         self.assertIn('DTEND:20270601T153000Z', single)
         self.assertIn('1 June 2027, 10:00 (UTC-04:00)', meeting_index(self.root, NOW))
 
+    def test_announced_time_replaces_schedule_on_same_day(self):
+        folder = self.root / 'tsc/meetings'
+        (folder / 'next-meeting.json').write_text(json.dumps({'nextMeeting': {
+            'startsAt': '2027-01-19T18:00:00+04:00', 'joinUrl': 'https://example.org/new'}}))
+        out = self.root / '_site'
+        write_calendars(self.root, out, NOW)
+        single = (out / 'tsc/meetings/calendar/tsc-2027-01-19.ics').read_text()
+        series = (out / 'tsc/meetings/tsc-meetings.ics').read_text()
+        page = meeting_index(self.root, NOW)
+        self.assertIn('DTSTART:20270119T140000Z', single)
+        self.assertNotIn('DTSTART:20270119T150000Z', series)
+        self.assertEqual(series.count('UID:tsc-2027-01-19@'), 1)
+        self.assertIn('19 January 2027, 18:00 (UTC+04:00)', page)
+        self.assertNotIn('2027-01-19T19:00:00+04:00', page)
+
+    def test_series_excludes_ended_meetings(self):
+        out = self.root / '_site'
+        write_calendars(self.root, out, datetime(2027, 1, 20, tzinfo=timezone.utc))
+        series = (out / 'tsc/meetings/tsc-meetings.ics').read_text()
+        self.assertNotIn('DTSTART:20261211', series)
+        self.assertNotIn('DTSTART:20270119', series)
+        self.assertIn('DTSTART:20270216', series)
+
+    def test_schedule_shows_actual_time_and_offset(self):
+        folder = self.root / 'tsc/meetings'
+        (folder / 'next-meeting.json').write_text(json.dumps({'nextMeeting': None}))
+        (folder / 'schedule-2027.json').write_text(json.dumps({
+            'timeZone': 'Europe/Helsinki', 'joinUrl': 'https://example.org/join',
+            'startsAt': ['2027-01-19T17:00:00', '2027-07-20T17:00:00']}))
+        page = meeting_index(self.root, NOW)
+        self.assertIn('20 July 2027, 17:00 (UTC+03:00)', page)
+        self.assertNotIn('19:00 UAE time', page)
+
 if __name__ == '__main__': unittest.main()

@@ -77,10 +77,19 @@ def scheduled_meetings(root):
     return sorted(events, key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
 
 
-def upcoming_event(root, now=None):
+def combined_meetings(root):
+    """Use the announced meeting in place of the scheduled event on its local date."""
     announced = announced_meeting(root)
     events = ([announced] if announced else []) + scheduled_meetings(root)
-    events.sort(key=lambda event: datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00')))
+    by_date = {}
+    for event in events:
+        date = datetime.fromisoformat(event['startsAt']).date()
+        by_date.setdefault(date, event)
+    return sorted(by_date.values(), key=lambda event: datetime.fromisoformat(event['startsAt']))
+
+
+def upcoming_event(root, now=None):
+    events = combined_meetings(root)
     for event in events:
         start = datetime.fromisoformat(event['startsAt'].replace('Z', '+00:00'))
         if start.utcoffset() is None:
@@ -121,7 +130,7 @@ def next_meeting(root, now=None):
 
 
 def schedule_section(root, now=None):
-    events = scheduled_meetings(root)
+    events = combined_meetings(root)
     current = now or datetime.now(timezone.utc)
     next_event = upcoming_event(root, current)
     next_start = datetime.fromisoformat(next_event['startsAt'].replace('Z', '+00:00')) if next_event else None
@@ -131,16 +140,21 @@ def schedule_section(root, now=None):
     if not events:
         return ''
     def date_list(items):
+        def label(event):
+            start = datetime.fromisoformat(event['startsAt'])
+            offset = start.strftime('%z')
+            return escape(start.strftime('%A, %d %B %Y, %H:%M') + f' (UTC{offset[:3]}:{offset[3:]})')
         dates = ''.join(f'<li><time datetime="{escape(event["startsAt"], quote=True)}">'
-                        f'{datetime.fromisoformat(event["startsAt"]).strftime("%A, %d %B %Y")}</time></li>' for event in items)
+                        f'{label(event)}</time></li>' for event in items)
         return f'<ul class="meeting-schedule-dates">{dates}</ul>'
     remaining = events[3:]
     more = (f'<details class="meeting-schedule-more"><summary>Show all {len(events)} upcoming dates</summary>'
             f'{date_list(remaining)}</details>') if remaining else ''
-    url = escape(events[0]['joinUrl'], quote=True)
+    join_url = events[0].get('joinUrl')
+    join = f'<a href="{escape(join_url, quote=True)}">Join the meeting</a>' if join_url else ''
     return (f'<section class="index-section meeting-schedule"><div class="index-section-heading">'
-            f'<h2>More upcoming meetings</h2><p>Third Tuesday of each month, January to November, at 19:00 UAE time (UTC+04:00). No meeting in December.</p></div>'
-            f'{date_list(events[:3])}{more}<p class="meeting-schedule-actions"><a href="{url}">Join the meeting</a>'
+            f'<h2>More upcoming meetings</h2><p>Times are shown with the UTC offset for each meeting.</p></div>'
+            f'{date_list(events[:3])}{more}<p class="meeting-schedule-actions">{join}'
             f'<a href="{escape(series_url(), quote=True)}" type="text/calendar">Add all meetings to calendar (.ics)</a>'
             f'<a href="{escape(series_url("webcal"), quote=True)}">Subscribe for updates</a></p></section>')
 
